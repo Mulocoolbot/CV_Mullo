@@ -80,7 +80,6 @@ export const projectsData: ProjectItem[] = [
       "Android & iOS (Live Activity)",
       "GitHub Actions",
     ],
-    githubUrl: "https://github.com/Mulocoolbot/Gym-Tracker",
     downloadConfig: {
       appName: "MFit",
       apiEndpoint:
@@ -206,7 +205,6 @@ export const projectsData: ProjectItem[] = [
       "GitHub Actions",
       "Vercel",
     ],
-    githubUrl: "https://github.com/Mulocoolbot/Sistem-Pendeteksi-Berita-Hoaks",
     liveDemoUrl: "https://sistem-pendeteksi-berita-hoaks.vercel.app/",
     logo: "/images/projects/hoax-news-detector/logo.png",
     logoBg: "light",
@@ -285,7 +283,6 @@ export const projectsData: ProjectItem[] = [
       "HTML",
       "CSS",
     ],
-    githubUrl: "https://github.com/Mulocoolbot/Journal-Trading-Meta",
     screenshots: [
       "/images/projects/meta-trade-journal/screen-1.png",
       "/images/projects/meta-trade-journal/screen-2.png",
@@ -367,7 +364,6 @@ export const projectsData: ProjectItem[] = [
       "Web Audio API",
       "HTML & CSS",
     ],
-    githubUrl: "https://github.com/Mulocoolbot/portofolio",
     logo: "/images/projects/3d-porto-web/logo.png",
     logoBg: "dark",
     screenshots: [
@@ -464,7 +460,6 @@ export const projectsData: ProjectItem[] = [
       "HTML",
       "CSS",
     ],
-    githubUrl: "https://github.com/Mulocoolbot/sistem-presensi-murid",
     screenshots: [
       "/images/projects/sistem-presensi-murid/screen-1.png",
       "/images/projects/sistem-presensi-murid/screen-2.png",
@@ -545,7 +540,6 @@ export const projectsData: ProjectItem[] = [
       "Voice Detection",
       "Local Model Storage",
     ],
-    githubUrl: "https://github.com/Mulocoolbot/Milo.AI",
     screenshots: [
       "/images/projects/milo-ai/screen-1.png",
       "/images/projects/milo-ai/screen-2.png",

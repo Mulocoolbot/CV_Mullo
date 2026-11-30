@@ -70,8 +70,6 @@ export interface ProjectItem {
     en: string[];
   };
   techStack: string[];
-  githubUrl: string;
-  releaseUrl?: string;
   liveDemoUrl?: string;
   downloadConfig?: ProjectDownloadConfig;
   logo?: string;

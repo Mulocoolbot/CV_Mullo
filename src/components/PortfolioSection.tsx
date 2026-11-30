@@ -7,10 +7,8 @@ import {
   ChevronRight,
   Code2,
   ExternalLink,
-  FolderGit2,
   Globe,
   Maximize2,
-  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -201,6 +199,15 @@ export function PortfolioSection() {
           const isTilted = tiltedCard?.id === project.id;
           const rotateX = isTilted ? tiltedCard.rotateX : 0;
           const rotateY = isTilted ? tiltedCard.rotateY : 0;
+          const hasDownloadAction = Boolean(project.downloadConfig);
+          const hasDemoAction = Boolean(project.liveDemoUrl);
+          const hasSecondaryAction = hasDownloadAction || hasDemoAction;
+          const actionCount = hasSecondaryAction ? 2 : 1;
+          const actionGridClass = hasDownloadAction
+            ? "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2"
+            : hasDemoAction
+              ? "grid grid-cols-2 gap-2"
+              : "grid grid-cols-1";
 
           return (
             <article
@@ -212,7 +219,7 @@ export function PortfolioSection() {
               style={{
                 transform: `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
               }}
-              className={`group flex flex-col min-w-0 max-w-full overflow-hidden border transition-all duration-200 ease-out ${studioFrame}`}
+              className={`group flex h-full flex-col min-w-0 max-w-full overflow-hidden border transition-all duration-200 ease-out ${studioFrame}`}
             >
               <ProjectCardThumbnail
                 projectId={project.id}
@@ -225,7 +232,7 @@ export function PortfolioSection() {
                 theme={theme}
               />
 
-              <div className="p-4 space-y-3 flex flex-1 flex-col justify-between min-w-0">
+              <div className="flex flex-1 flex-col gap-4 p-4 min-w-0">
                 <div className="space-y-2 min-w-0">
                   <h3 className="text-base font-bold tracking-tight break-words">
                     {getProjectTitle(project)}
@@ -250,42 +257,19 @@ export function PortfolioSection() {
                 </div>
 
                 <div
-                  className={`flex flex-wrap items-center gap-2 border-t pt-3 ${gridBorder}`}
+                  data-testid={`project-actions-${project.id}`}
+                  data-action-count={actionCount}
+                  className={`mt-auto ${actionGridClass} items-stretch border-t pt-3.5 ${gridBorder}`}
                 >
                   <button
                     type="button"
                     data-testid={`btn-case-study-${project.id}`}
                     onClick={() => handleSelectProject(project)}
-                    className={`inline-flex flex-1 items-center justify-center gap-1.5 border px-3 py-1.5 text-xs font-semibold transition-colors hover:border-[#2563EB] ${gridBorder} ${tokens.secondaryText}`}
+                    className={`inline-flex min-h-[44px] sm:min-h-[38px] w-full min-w-0 items-center justify-center gap-1.5 border px-3 py-2 text-xs font-semibold transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:border-[#2563EB] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${gridBorder} ${tokens.secondaryText}`}
                   >
-                    <Code2 aria-hidden="true" className="h-3.5 w-3.5" />
+                    <Code2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                     <span>{lang === "id" ? "Detail" : "Details"}</span>
                   </button>
-
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid={`link-github-${project.id}`}
-                    className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs font-medium transition-colors hover:border-[#2563EB] ${gridBorder}`}
-                  >
-                    <FolderGit2 aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>GitHub</span>
-                  </a>
-
-                  {project.releaseUrl && !project.downloadConfig && (
-                    <a
-                      href={project.releaseUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-testid={`link-release-${project.id}`}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 font-mono text-xs font-bold transition-opacity hover:opacity-90 ${tokens.tertiaryBg}`}
-                    >
-                      <Sparkles aria-hidden="true" className="h-3 w-3" />
-                      <span>v2.0.0</span>
-                      <ExternalLink aria-hidden="true" className="h-3 w-3" />
-                    </a>
-                  )}
 
                   {project.downloadConfig && (
                     <ProjectCardDownloadButton
@@ -301,11 +285,11 @@ export function PortfolioSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       data-testid={`link-demo-${project.id}`}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 font-mono text-xs font-bold transition-all duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${tokens.tertiaryBg}`}
+                      className={`inline-flex min-h-[44px] sm:min-h-[38px] w-full min-w-0 items-center justify-center gap-1.5 px-3 py-2 font-mono text-xs font-bold transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${tokens.tertiaryBg}`}
                     >
-                      <Globe aria-hidden="true" className="h-3 w-3" />
-                      <span>Live Demo</span>
-                      <ExternalLink aria-hidden="true" className="h-3 w-3" />
+                      <Globe aria-hidden="true" className="h-3 w-3 shrink-0" />
+                      <span className="truncate">Live Demo</span>
+                      <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
                     </a>
                   )}
                 </div>
@@ -568,52 +552,31 @@ export function PortfolioSection() {
             </div>
 
             <div
-              className={`mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-5 ${gridBorder}`}
+              data-testid="modal-footer-actions"
+              className={`mt-8 flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center ${
+                selectedProject.liveDemoUrl
+                  ? "sm:justify-between"
+                  : "sm:justify-end"
+              } ${gridBorder}`}
             >
-              <div className="flex flex-wrap items-center gap-3">
+              {selectedProject.liveDemoUrl && (
                 <a
-                  href={selectedProject.githubUrl}
+                  href={selectedProject.liveDemoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-2 border px-4 py-2.5 font-mono text-xs font-semibold transition-colors hover:border-[#2563EB] ${gridBorder}`}
+                  data-testid={`modal-link-demo-${selectedProject.id}`}
+                  className={`inline-flex min-h-[44px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-2 px-4 py-2.5 font-mono text-xs font-bold transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${tokens.tertiaryBg}`}
                 >
-                  <FolderGit2 aria-hidden="true" className="h-4 w-4" />
-                  <span>GitHub Repository</span>
+                  <Globe aria-hidden="true" className="h-4 w-4" />
+                  <span>Live Demo</span>
                   <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
                 </a>
-
-                {selectedProject.releaseUrl && !selectedProject.downloadConfig && (
-                  <a
-                    href={selectedProject.releaseUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`inline-flex items-center gap-2 px-4 py-2.5 font-mono text-xs font-bold transition-opacity hover:opacity-90 ${tokens.tertiaryBg}`}
-                  >
-                    <Sparkles aria-hidden="true" className="h-4 w-4" />
-                    <span>Release v2.0.0</span>
-                    <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                  </a>
-                )}
-
-                {selectedProject.liveDemoUrl && (
-                  <a
-                    href={selectedProject.liveDemoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid={`modal-link-demo-${selectedProject.id}`}
-                    className={`inline-flex items-center gap-2 px-4 py-2.5 font-mono text-xs font-bold transition-all duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${tokens.tertiaryBg}`}
-                  >
-                    <Globe aria-hidden="true" className="h-4 w-4" />
-                    <span>Live Demo</span>
-                    <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                  </a>
-                )}
-              </div>
+              )}
 
               <button
                 type="button"
                 onClick={() => handleSelectProject(null)}
-                className={`border px-5 py-2.5 text-xs font-semibold transition-colors hover:border-[#2563EB] ${gridBorder}`}
+                className={`inline-flex min-h-[44px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center border px-5 py-2.5 text-xs font-semibold transition-all duration-150 ease-out hover:border-[#2563EB] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${gridBorder}`}
               >
                 {lang === "id" ? "Tutup" : "Close"}
               </button>

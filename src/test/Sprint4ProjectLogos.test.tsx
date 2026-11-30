@@ -116,10 +116,9 @@ describe("Sprint 4 Official Project Logos & Card Thumbnails", () => {
     }
 
     for (const project of projectsData) {
-      expect(screen.getByTestId(`link-github-${project.id}`)).toHaveAttribute(
-        "href",
-        project.githubUrl
-      );
+      expect(
+        screen.queryByTestId(`link-github-${project.id}`)
+      ).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByTestId(`btn-case-study-${project.id}`));
       expect(

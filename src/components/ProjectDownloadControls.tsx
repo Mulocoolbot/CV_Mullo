@@ -34,11 +34,11 @@ export function ProjectCardDownloadButton({
       download={release.primaryAsset.fileName}
       rel="noopener noreferrer"
       data-testid={`btn-download-${projectId}`}
-      className="inline-flex min-h-[44px] sm:min-h-[38px] w-full items-center justify-between gap-2 border border-[#2563EB] bg-[#2563EB] px-3 py-2 text-xs font-semibold text-white transition-all duration-150 ease-out hover:bg-[#1D4ED8] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+      className="inline-flex min-h-[44px] sm:min-h-[38px] w-full min-w-0 items-center justify-between gap-1.5 border border-[#2563EB] bg-[#2563EB] px-2.5 py-2 text-xs font-semibold text-white transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:bg-[#1D4ED8] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
     >
       <span className="inline-flex min-w-0 items-center gap-1.5">
         <Download aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-        <span className="text-left leading-tight">
+        <span className="truncate text-left leading-tight">
           {lang === "id" ? `Unduh ${config.appName}` : `Download ${config.appName}`}
         </span>
       </span>
@@ -116,7 +116,7 @@ export function ProjectModalDownloadSection({
             <span className={`inline-flex items-center gap-1 font-mono text-[11px] ${accentText}`}>
               <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
               <span>
-                {lang === "id" ? "Rilis GitHub terbaru" : "Latest GitHub release"}
+                {lang === "id" ? "Rilis resmi terbaru" : "Latest official release"}
               </span>
             </span>
           )}

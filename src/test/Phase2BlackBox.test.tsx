@@ -98,19 +98,25 @@ describe("Phase 2 Black Box Testing Suite", () => {
   it("tc_p2_04_verifies_github_and_release_links_for_projects", () => {
     render(<HomePage />);
 
-    expect(screen.getByTestId("link-github-mfit-gym-tracker")).toHaveAttribute(
-      "href",
-      "https://github.com/Mulocoolbot/Gym-Tracker"
-    );
+    expect(
+      screen.queryByTestId("link-github-mfit-gym-tracker")
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("link-github-milo-ai")
+    ).not.toBeInTheDocument();
+
     const mfitDownloadBtn = screen.getByTestId("btn-download-mfit-gym-tracker");
     expect(mfitDownloadBtn).toHaveAttribute(
       "href",
       "https://github.com/Mulocoolbot/Gym-Tracker/releases/download/v2.1.1/MFit.apk"
     );
     expect(mfitDownloadBtn).toHaveAttribute("download", "MFit.apk");
-    expect(screen.getByTestId("link-github-milo-ai")).toHaveAttribute(
+
+    expect(
+      screen.getByTestId("link-demo-hoax-news-detector")
+    ).toHaveAttribute(
       "href",
-      "https://github.com/Mulocoolbot/Milo.AI"
+      "https://sistem-pendeteksi-berita-hoaks.vercel.app/"
     );
   });
 
