@@ -102,10 +102,12 @@ describe("Phase 2 Black Box Testing Suite", () => {
       "href",
       "https://github.com/Mulocoolbot/Gym-Tracker"
     );
-    expect(screen.getByTestId("link-release-mfit-gym-tracker")).toHaveAttribute(
+    const mfitDownloadBtn = screen.getByTestId("btn-download-mfit-gym-tracker");
+    expect(mfitDownloadBtn).toHaveAttribute(
       "href",
-      "https://github.com/Mulocoolbot/Gym-Tracker/releases/tag/v2.0.0"
+      "https://github.com/Mulocoolbot/Gym-Tracker/releases/download/v2.1.1/MFit.apk"
     );
+    expect(mfitDownloadBtn).toHaveAttribute("download", "MFit.apk");
     expect(screen.getByTestId("link-github-milo-ai")).toHaveAttribute(
       "href",
       "https://github.com/Mulocoolbot/Milo.AI"

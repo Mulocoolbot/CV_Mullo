@@ -13,6 +13,10 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import {
+  ProjectCardDownloadButton,
+  ProjectModalDownloadSection,
+} from "@/components/ProjectDownloadControls";
 import { TrefoilKnotSculpture } from "@/components/WireframeSculptures3D";
 import { projectCategories, projectsData } from "@/data/projects";
 import { themeTokens, usePreferences } from "@/hooks/usePreferences";
@@ -274,7 +278,7 @@ export function PortfolioSection() {
                     <span>GitHub</span>
                   </a>
 
-                  {project.releaseUrl && (
+                  {project.releaseUrl && !project.downloadConfig && (
                     <a
                       href={project.releaseUrl}
                       target="_blank"
@@ -286,6 +290,14 @@ export function PortfolioSection() {
                       <span>v2.0.0</span>
                       <ExternalLink aria-hidden="true" className="h-3 w-3" />
                     </a>
+                  )}
+
+                  {project.downloadConfig && (
+                    <ProjectCardDownloadButton
+                      projectId={project.id}
+                      config={project.downloadConfig}
+                      lang={lang}
+                    />
                   )}
 
                   {project.liveDemoUrl && (
@@ -549,6 +561,15 @@ export function PortfolioSection() {
                   ))}
                 </ul>
               </div>
+
+              {selectedProject.downloadConfig && (
+                <ProjectModalDownloadSection
+                  projectId={selectedProject.id}
+                  config={selectedProject.downloadConfig}
+                  lang={lang}
+                  theme={theme}
+                />
+              )}
             </div>
 
             <div
@@ -566,7 +587,7 @@ export function PortfolioSection() {
                   <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
                 </a>
 
-                {selectedProject.releaseUrl && (
+                {selectedProject.releaseUrl && !selectedProject.downloadConfig && (
                   <a
                     href={selectedProject.releaseUrl}
                     target="_blank"

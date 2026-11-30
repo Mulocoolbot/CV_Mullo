@@ -31,6 +31,26 @@ export interface ProfileData {
 
 export type ProjectCategory = "all" | "mobile" | "web" | "systems" | "ai-data";
 
+export type ReleasePlatform = "android" | "ios";
+
+export interface ReleaseAssetInfo {
+  platform: ReleasePlatform;
+  label: LocalizedText;
+  fileName: string;
+  downloadUrl: string;
+  sizeBytes?: number;
+  installNote: LocalizedText;
+}
+
+export interface ProjectDownloadConfig {
+  appName: string;
+  apiEndpoint: string;
+  cacheKey: string;
+  fallbackVersion: string;
+  fallbackPublishedAt: string;
+  fallbackAssets: ReleaseAssetInfo[];
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
@@ -51,6 +71,7 @@ export interface ProjectItem {
   githubUrl: string;
   releaseUrl?: string;
   liveDemoUrl?: string;
+  downloadConfig?: ProjectDownloadConfig;
   screenshots: string[];
   screenshotCaptions: {
     id: string[];
