@@ -55,7 +55,8 @@ describe("Phase 3 Black Box Testing Suite", () => {
 
     for (const project of projectsData) {
       const thumb = screen.getByTestId(`project-thumb-${project.id}`);
-      expect(thumb.getAttribute("src")).toContain("screen-1.png");
+      const expectedThumb = project.logo ?? project.screenshots[0];
+      expect(thumb.getAttribute("src")).toContain(expectedThumb);
 
       const badge = screen.getByTestId(`project-screen-count-${project.id}`);
       expect(badge).toHaveTextContent(`${project.screenshots.length} Layar`);

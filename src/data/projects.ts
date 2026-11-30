@@ -115,6 +115,8 @@ export const projectsData: ProjectItem[] = [
         },
       ],
     },
+    logo: "/images/projects/mfit-gym-tracker/logo.svg",
+    logoBg: "dark",
     screenshots: [
       "/images/projects/mfit-gym-tracker/screen-1.png",
       "/images/projects/mfit-gym-tracker/screen-2.png",
@@ -206,6 +208,8 @@ export const projectsData: ProjectItem[] = [
     ],
     githubUrl: "https://github.com/Mulocoolbot/Sistem-Pendeteksi-Berita-Hoaks",
     liveDemoUrl: "https://sistem-pendeteksi-berita-hoaks.vercel.app/",
+    logo: "/images/projects/hoax-news-detector/logo.png",
+    logoBg: "light",
     screenshots: [
       "/images/projects/hoax-news-detector/screen-1.png",
       "/images/projects/hoax-news-detector/screen-2.png",
@@ -364,6 +368,8 @@ export const projectsData: ProjectItem[] = [
       "HTML & CSS",
     ],
     githubUrl: "https://github.com/Mulocoolbot/portofolio",
+    logo: "/images/projects/3d-porto-web/logo.png",
+    logoBg: "dark",
     screenshots: [
       "/images/projects/3d-porto-web/screen-1.png",
       "/images/projects/3d-porto-web/screen-2.png",

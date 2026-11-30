@@ -51,6 +51,8 @@ export interface ProjectDownloadConfig {
   fallbackAssets: ReleaseAssetInfo[];
 }
 
+export type ProjectLogoBg = "light" | "dark" | "adaptive";
+
 export interface ProjectItem {
   id: string;
   title: string;
@@ -72,6 +74,8 @@ export interface ProjectItem {
   releaseUrl?: string;
   liveDemoUrl?: string;
   downloadConfig?: ProjectDownloadConfig;
+  logo?: string;
+  logoBg?: ProjectLogoBg;
   screenshots: string[];
   screenshotCaptions: {
     id: string[];

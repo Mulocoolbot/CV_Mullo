@@ -89,7 +89,9 @@ describe("Phase 10 Black Box Testing Suite", () => {
     const mfitThumb = screen.getByTestId("project-thumb-mfit-gym-tracker");
     const thumbSrc = mfitThumb.getAttribute("src") ?? "";
     expect(thumbSrc.length).toBeGreaterThan(0);
-    expect(thumbSrc).toContain(projectsData[0].screenshots[0]);
+    expect(thumbSrc).toContain(
+      projectsData[0].logo ?? projectsData[0].screenshots[0]
+    );
   });
 
   it("tc_p10_05_verifies_github_pages_workflow_uses_node_22_and_base_path", () => {

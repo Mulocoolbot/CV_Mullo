@@ -17,6 +17,7 @@ import {
   ProjectCardDownloadButton,
   ProjectModalDownloadSection,
 } from "@/components/ProjectDownloadControls";
+import { ProjectCardThumbnail } from "@/components/ProjectCardThumbnail";
 import { TrefoilKnotSculpture } from "@/components/WireframeSculptures3D";
 import { projectCategories, projectsData } from "@/data/projects";
 import { themeTokens, usePreferences } from "@/hooks/usePreferences";
@@ -211,24 +212,18 @@ export function PortfolioSection() {
               style={{
                 transform: `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
               }}
-              className={`flex flex-col min-w-0 max-w-full overflow-hidden border transition-all duration-200 ease-out ${studioFrame}`}
+              className={`group flex flex-col min-w-0 max-w-full overflow-hidden border transition-all duration-200 ease-out ${studioFrame}`}
             >
-              <div className={`relative overflow-hidden border-b ${gridBorder}`}>
-                <img
-                  src={getAssetPath(project.screenshots[0])}
-                  alt={getProjectTitle(project)}
-                  data-testid={`project-thumb-${project.id}`}
-                  className="h-40 w-full object-cover object-top"
-                />
-                <span
-                  data-testid={`project-screen-count-${project.id}`}
-                  className="absolute top-2.5 right-2.5 bg-[#0A0A0C]/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white border border-white/15"
-                >
-                  {`${project.screenshots.length} ${
-                    lang === "id" ? "Layar" : "Screens"
-                  }`}
-                </span>
-              </div>
+              <ProjectCardThumbnail
+                projectId={project.id}
+                title={getProjectTitle(project)}
+                logo={project.logo}
+                logoBg={project.logoBg}
+                fallbackScreenshot={project.screenshots[0]}
+                screenshotCount={project.screenshots.length}
+                lang={lang}
+                theme={theme}
+              />
 
               <div className="p-4 space-y-3 flex flex-1 flex-col justify-between min-w-0">
                 <div className="space-y-2 min-w-0">

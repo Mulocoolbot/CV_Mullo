@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
+const isProdBuild = process.env.NODE_ENV === "production";
+
 const basePath =
   process.env.NEXT_PUBLIC_BASE_PATH !== undefined
     ? process.env.NEXT_PUBLIC_BASE_PATH
-    : process.env.GITHUB_ACTIONS
+    : process.env.GITHUB_ACTIONS || isProdBuild
       ? "/CV_Mullo"
       : "";
 
