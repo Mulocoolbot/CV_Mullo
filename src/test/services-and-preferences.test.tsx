@@ -1,0 +1,445 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import HomePage from "@/app/page";
+import { CustomCursor } from "@/components/CustomCursor";
+import { MeridianGlobeBackground } from "@/components/WireframeSculptures3D";
+import {
+  buildDirectWhatsAppUrl,
+  customBanner,
+  primaryPackages,
+  scopeNotes,
+} from "@/data/services";
+import { PreferencesProvider } from "@/hooks/usePreferences";
+import { GMAIL_API_ENDPOINT } from "@/utils/gmailService";
+
+vi.mock("@react-three/fiber", () => ({
+  Canvas: () => <div data-testid="r3f-canvas-mock" />,
+  useFrame: vi.fn(),
+}));
+
+vi.mock("@react-three/drei", () => ({
+  Float: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  OrbitControls: () => null,
+  RoundedBox: ({ children }: { children?: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
+  Text: ({ children }: { children: React.ReactNode }) => (
+    <span>{children}</span>
+  ),
+}));
+
+function resetDesktopEnvironment() {
+  Object.defineProperty(window, "innerWidth", {
+    writable: true,
+    configurable: true,
+    value: 1024,
+  });
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    configurable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+  Object.defineProperty(navigator, "maxTouchPoints", {
+    writable: true,
+    configurable: true,
+    value: 0,
+  });
+}
+
+describe("Services, Contact, Preferences & Responsive UI Suite", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    resetDesktopEnvironment();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders all 3 service tiers, updated references, custom banner, and scope notes across ID and EN", () => {
+    render(<HomePage />);
+
+    const grid = screen.getByTestId("primary-packages-grid");
+    expect(grid).toHaveClass("grid-cols-1", "lg:grid-cols-3");
+    expect(primaryPackages).toHaveLength(3);
+
+    const middleCard = screen.getByTestId("service-card-web-app-si");
+    expect(middleCard).toHaveAttribute("data-featured", "true");
+    expect(middleCard).toHaveClass("border-2", "border-[#2563EB]");
+    expect(screen.getByTestId("service-badge-web-app-si")).toHaveTextContent(
+      "Paling Diminati"
+    );
+    expect(screen.getByTestId("service-card-landing-page")).toHaveAttribute(
+      "data-featured",
+      "false"
+    );
+    expect(screen.getByTestId("service-card-mobile-android")).toHaveAttribute(
+      "data-featured",
+      "false"
+    );
+
+    expect(screen.getByTestId("service-ref-landing-page")).toHaveTextContent(
+      "Ref: 3D Interactive Web"
+    );
+    expect(screen.getByTestId("service-ref-web-app-si")).toHaveTextContent(
+      "Ref: Fact Check & BEDULANG SuperApp"
+    );
+    expect(screen.getByTestId("service-ref-mobile-android")).toHaveTextContent(
+      "Ref: MFit"
+    );
+    expect(screen.getByTestId("custom-banner-ref")).toHaveTextContent(
+      "Ref: Fact Check & 3D Interactive Web"
+    );
+
+    const waPrefix = "https://wa.me/6282280113212?text=";
+    for (const pkg of primaryPackages) {
+      const card = screen.getByTestId(`service-card-${pkg.id}`);
+      expect(screen.getByTestId(`service-title-${pkg.id}`)).toHaveTextContent(
+        pkg.title.id
+      );
+      expect(screen.getByTestId(`service-price-${pkg.id}`)).toHaveTextContent(
+        pkg.price.id
+      );
+      expect(
+        screen.getByTestId(`service-duration-${pkg.id}`)
+      ).toHaveTextContent(pkg.duration.id);
+      expect(
+        screen.getByTestId(`service-audience-${pkg.id}`)
+      ).toHaveTextContent(pkg.audience.id);
+      for (const benefit of pkg.benefits.id) {
+        expect(card).toHaveTextContent(benefit);
+      }
+      const waButton = screen.getByTestId(`btn-whatsapp-service-${pkg.id}`);
+      expect(waButton).toHaveAttribute(
+        "href",
+        `${waPrefix}${encodeURIComponent(pkg.whatsappMessage.id)}`
+      );
+      expect(waButton).toHaveAttribute("target", "_blank");
+      expect(waButton).toHaveAttribute("rel", "noopener noreferrer");
+    }
+
+    expect(screen.getByTestId("custom-banner-title")).toHaveTextContent(
+      customBanner.title.id
+    );
+    expect(screen.getByTestId("custom-banner-price")).toHaveTextContent(
+      customBanner.price.id
+    );
+    expect(screen.getByTestId("custom-banner-description")).toHaveTextContent(
+      customBanner.description.id
+    );
+    expect(screen.getByTestId("btn-whatsapp-custom-banner")).toHaveAttribute(
+      "href",
+      buildDirectWhatsAppUrl(customBanner.whatsappMessage.id)
+    );
+    expect(screen.getByTestId("services-scope-footnote")).toHaveTextContent(
+      scopeNotes.id
+    );
+
+    fireEvent.click(screen.getByTestId("btn-lang-toggle"));
+    expect(screen.getByTestId("service-badge-web-app-si")).toHaveTextContent(
+      "Most Popular"
+    );
+    for (const pkg of primaryPackages) {
+      expect(screen.getByTestId(`service-title-${pkg.id}`)).toHaveTextContent(
+        pkg.title.en
+      );
+      expect(screen.getByTestId(`service-price-${pkg.id}`)).toHaveTextContent(
+        pkg.price.en
+      );
+      expect(
+        screen.getByTestId(`btn-whatsapp-service-${pkg.id}`)
+      ).toHaveAttribute(
+        "href",
+        `${waPrefix}${encodeURIComponent(pkg.whatsappMessage.en)}`
+      );
+    }
+    expect(screen.getByTestId("custom-banner-title")).toHaveTextContent(
+      "Part-Time Collaboration & AI R&D"
+    );
+    expect(screen.getByTestId("btn-whatsapp-custom-banner")).toHaveAttribute(
+      "href",
+      buildDirectWhatsAppUrl(customBanner.whatsappMessage.en)
+    );
+    expect(screen.getByTestId("services-scope-footnote")).toHaveTextContent(
+      scopeNotes.en
+    );
+  });
+
+  it("handles service selection scroll, contact cards, WhatsApp/Gmail URLs, validation, and Gmail API dispatch", async () => {
+    render(<HomePage />);
+
+    const contactBlock = screen.getByTestId("contact-brief-block");
+    expect(contactBlock).toHaveAttribute("id", "contact");
+    const scrollIntoViewMock = vi.fn();
+    contactBlock.scrollIntoView = scrollIntoViewMock;
+
+    fireEvent.click(screen.getByTestId("btn-select-service-mobile-android"));
+    const selectEl = screen.getByTestId(
+      "select-service-type"
+    ) as HTMLSelectElement;
+    expect(selectEl.value).toBe("mobile-android");
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: "smooth" });
+
+    fireEvent.click(screen.getByTestId("btn-email-custom-banner"));
+    expect(selectEl.value).toBe(customBanner.id);
+
+    expect(screen.getByTestId("contact-card-whatsapp")).toHaveTextContent(
+      "082280113212"
+    );
+    expect(screen.getByTestId("contact-card-email")).toHaveTextContent(
+      "ahmadmuliasaputra1@gmail.com"
+    );
+    expect(screen.getByTestId("contact-card-instagram")).toHaveAttribute(
+      "href",
+      "https://www.instagram.com/mullo._s/"
+    );
+    expect(screen.getByTestId("contact-card-github")).toHaveAttribute(
+      "href",
+      "https://github.com/Mulocoolbot"
+    );
+
+    fireEvent.click(screen.getByTestId("btn-send-gmail-api"));
+    await waitFor(() => {
+      expect(screen.getByTestId("email-dispatch-status")).toHaveTextContent(
+        "alamat email pengirim yang valid"
+      );
+    });
+
+    fireEvent.click(screen.getByTestId("btn-inquiry-recruitment"));
+    fireEvent.change(screen.getByTestId("input-client-name"), {
+      target: { value: "HRD Tokopedia" },
+    });
+    fireEvent.change(screen.getByTestId("input-client-email"), {
+      target: { value: "talent@tokopedia.com" },
+    });
+    fireEvent.change(screen.getByTestId("input-project-notes"), {
+      target: { value: "Offering posisi Mobile Developer" },
+    });
+
+    const whatsappHref =
+      screen.getByTestId("btn-send-whatsapp").getAttribute("href") ?? "";
+    expect(whatsappHref.startsWith("https://wa.me/6282280113212?text=")).toBe(
+      true
+    );
+    expect(whatsappHref).toContain(encodeURIComponent("HRD Tokopedia"));
+    expect(whatsappHref).toContain(
+      encodeURIComponent("Offering posisi Mobile Developer")
+    );
+
+    const emailHref =
+      screen.getByTestId("btn-send-email").getAttribute("href") ?? "";
+    expect(
+      emailHref.startsWith("https://mail.google.com/mail/?view=cm&fs=1")
+    ).toBe(true);
+    expect(emailHref).toContain("ahmadmuliasaputra1%40gmail.com");
+    expect(emailHref).toContain("talent%40tokopedia.com");
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    fireEvent.click(screen.getByTestId("btn-send-gmail-api"));
+    await waitFor(() => {
+      expect(screen.getByTestId("email-dispatch-status")).toHaveTextContent(
+        "berhasil dikirim langsung ke Gmail"
+      );
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      GMAIL_API_ENDPOINT,
+      expect.any(Object)
+    );
+  });
+
+  it("initializes light theme, navbar scroll-spy, sidebar controls, and persists language/theme in localStorage", () => {
+    render(<HomePage />);
+
+    expect(screen.getByTestId("theme-container")).toHaveClass("bg-[#F7F6F2]");
+    expect(screen.getByTestId("top-navbar")).toBeInTheDocument();
+    expect(screen.getByTestId("hero-section").className).toMatch(/pt-24|pt-28/);
+    expect(screen.queryByTestId("btn-settings-toggle")).toBeNull();
+    expect(screen.queryByTestId("settings-popover-card")).toBeNull();
+    expect(document.body.textContent).not.toContain("//");
+
+    expect(screen.getByTestId("nav-link-hero")).toHaveAttribute(
+      "data-active",
+      "true"
+    );
+    expect(screen.getByTestId("nav-link-portfolio")).toBeInTheDocument();
+    expect(screen.getByTestId("nav-link-experience")).toBeInTheDocument();
+    expect(screen.getByTestId("nav-link-services")).toBeInTheDocument();
+    expect(screen.getByTestId("navbar-scroll-progress")).toBeInTheDocument();
+
+    const sidebar = screen.getByTestId("collapsible-sidebar");
+    expect(sidebar).toHaveAttribute("data-open", "false");
+    fireEvent.click(screen.getByTestId("btn-sidebar-toggle"));
+    expect(sidebar).toHaveAttribute("data-open", "true");
+    expect(screen.getByTestId("sidebar-backdrop")).toBeInTheDocument();
+
+    const langToggle = screen.getByTestId("btn-lang-toggle");
+    const themeToggle = screen.getByTestId("btn-theme-toggle");
+    expect(sidebar).toContainElement(langToggle);
+    expect(sidebar).toContainElement(themeToggle);
+    expect(langToggle).toHaveTextContent("ID");
+    expect(langToggle).toHaveTextContent("EN");
+    expect(screen.getByTestId("icon-sun")).toBeInTheDocument();
+    expect(screen.getByTestId("icon-moon")).toBeInTheDocument();
+
+    fireEvent.click(langToggle);
+    expect(screen.getByTestId("status-badge")).toHaveTextContent(
+      "Open for Part-time & Freelance"
+    );
+
+    fireEvent.click(themeToggle);
+    expect(screen.getByTestId("theme-container")).toHaveClass("bg-[#0D0F12]");
+    expect(themeToggle).toHaveAttribute("data-theme-state", "dark");
+
+    const stored = localStorage.getItem("cv_mullo_prefs_v2") ?? "";
+    expect(stored).toContain('"theme":"dark"');
+    expect(stored).toContain('"lang":"en"');
+
+    fireEvent.click(screen.getByTestId("btn-sidebar-close"));
+    expect(sidebar).toHaveAttribute("data-open", "false");
+  });
+
+  it("switches desktop CustomCursor theme/hover state and unmounts it on mobile or touch devices", () => {
+    const { unmount } = render(<HomePage />);
+
+    const cursor = screen.getByTestId("custom-cursor");
+    expect(cursor).toHaveClass("hidden", "md:block", "pointer-events-none");
+    expect(screen.getByTestId("cursor-arrow-svg").innerHTML).toContain(
+      "#111111"
+    );
+
+    fireEvent.click(screen.getByTestId("btn-theme-toggle"));
+    expect(screen.getByTestId("cursor-arrow-svg").innerHTML).toContain(
+      "#FFFFFF"
+    );
+
+    fireEvent.mouseOver(screen.getByTestId("btn-theme-toggle"));
+    expect(screen.getByTestId("cursor-hand-svg")).toBeInTheDocument();
+    unmount();
+
+    const addListenerSpy = vi.spyOn(window, "addEventListener");
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 375,
+    });
+    const mobileRender = render(
+      <PreferencesProvider>
+        <CustomCursor />
+      </PreferencesProvider>
+    );
+    expect(screen.queryByTestId("custom-cursor")).toBeNull();
+    expect(
+      addListenerSpy.mock.calls.some(([event]) => event === "mousemove")
+    ).toBe(false);
+    mobileRender.unmount();
+
+    resetDesktopEnvironment();
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      configurable: true,
+      value: (query: string) => ({
+        matches: query === "(pointer: coarse)" || query === "(hover: none)",
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+    const coarseRender = render(
+      <PreferencesProvider>
+        <CustomCursor />
+      </PreferencesProvider>
+    );
+    expect(screen.queryByTestId("custom-cursor")).toBeNull();
+    coarseRender.unmount();
+
+    resetDesktopEnvironment();
+    Object.defineProperty(navigator, "maxTouchPoints", {
+      writable: true,
+      configurable: true,
+      value: 5,
+    });
+    render(
+      <PreferencesProvider>
+        <CustomCursor />
+      </PreferencesProvider>
+    );
+    expect(screen.queryByTestId("custom-cursor")).toBeNull();
+  });
+
+  it("applies mobile 3D optimization and meridian globe scaling below 768px", () => {
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 375,
+    });
+
+    const { unmount } = render(<HomePage />);
+    expect(screen.getByTestId("card-3d-canvas")).toHaveAttribute(
+      "data-mobile-optimized",
+      "true"
+    );
+
+    act(() => {
+      window.innerWidth = 1280;
+      window.dispatchEvent(new Event("resize"));
+    });
+    expect(screen.getByTestId("card-3d-canvas")).toHaveAttribute(
+      "data-mobile-optimized",
+      "false"
+    );
+    unmount();
+
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 375,
+    });
+    render(
+      <PreferencesProvider>
+        <MeridianGlobeBackground />
+      </PreferencesProvider>
+    );
+
+    const outerGlobe = screen.getByTestId("meridian-globe-bg");
+    const innerGlobe = screen.getByTestId("neural-globe-bg");
+    expect(outerGlobe).toHaveClass(
+      "fixed",
+      "inset-0",
+      "w-screen",
+      "h-screen",
+      "pointer-events-none",
+      "z-0",
+      "overflow-hidden"
+    );
+    expect(outerGlobe.style.width).toBe("100vw");
+    expect(outerGlobe.style.height).toBe("100vh");
+    expect(outerGlobe).toHaveAttribute("data-globe-scale", "0.72");
+    expect(innerGlobe).toHaveAttribute("data-mobile-optimized", "true");
+    expect(innerGlobe).toHaveAttribute("data-camera-z", "5.2");
+    expect(innerGlobe).toHaveAttribute("data-globe-scale", "0.72");
+
+    act(() => {
+      window.innerWidth = 1280;
+      window.dispatchEvent(new Event("resize"));
+    });
+    expect(outerGlobe).toHaveAttribute("data-globe-scale", "1.35");
+  });
+});

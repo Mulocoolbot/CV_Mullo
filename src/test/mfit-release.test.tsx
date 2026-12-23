@@ -26,7 +26,7 @@ vi.mock("@react-three/drei", () => ({
 const mfitConfig = projectsData.find((p) => p.id === "mfit-gym-tracker")
   ?.downloadConfig;
 
-describe("Sprint 3 MFit Content & Auto-Download Suite", () => {
+describe("MFit Release & Auto-Download Suite", () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
@@ -86,7 +86,7 @@ describe("Sprint 3 MFit Content & Auto-Download Suite", () => {
     });
   });
 
-  it("caches GitHub API release in sessionStorage and updates card + modal", async () => {
+  it("caches GitHub API release in sessionStorage and updates card and modal with one fetch", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -210,7 +210,7 @@ describe("Sprint 3 MFit Content & Auto-Download Suite", () => {
     });
   });
 
-  it("updates MFit download button labels and notes across ID and EN", async () => {
+  it("updates MFit download labels and notes across ID and EN", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({ ok: false, status: 503 })
@@ -237,5 +237,49 @@ describe("Sprint 3 MFit Content & Auto-Download Suite", () => {
     expect(modalSection).toHaveTextContent("Download Android (.apk)");
     expect(modalSection).toHaveTextContent("Download iOS (.ipa)");
     expect(modalSection).toHaveTextContent("Sideloadly, AltStore, or SideStore");
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("btn-retry-release-mfit-gym-tracker")
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("keeps MFit direct download links consistent across Light and Dark themes", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: false, status: 503 })
+    );
+
+    render(<HomePage />);
+
+    for (const expectedTheme of ["light", "dark"] as const) {
+      const container = screen.getByTestId("theme-container");
+      if (container.getAttribute("data-theme") !== expectedTheme) {
+        fireEvent.click(screen.getByTestId("btn-theme-toggle"));
+      }
+      expect(container).toHaveAttribute("data-theme", expectedTheme);
+
+      const cardDownload = screen.getByTestId("btn-download-mfit-gym-tracker");
+      expect(cardDownload).toHaveAttribute("download", "MFit.apk");
+      expect(cardDownload).toHaveAttribute(
+        "href",
+        "https://github.com/Mulocoolbot/Gym-Tracker/releases/download/v2.1.1/MFit.apk"
+      );
+
+      fireEvent.click(screen.getByTestId("btn-case-study-mfit-gym-tracker"));
+      expect(
+        screen.getByTestId("modal-btn-download-mfit-gym-tracker-android")
+      ).toHaveAttribute("download", "MFit.apk");
+      expect(
+        screen.getByTestId("modal-btn-download-mfit-gym-tracker-ios")
+      ).toHaveAttribute("download", "MFit-ios-unsigned.ipa");
+      await waitFor(() => {
+        expect(
+          screen.getByTestId("btn-retry-release-mfit-gym-tracker")
+        ).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByTestId("btn-close-modal"));
+    }
   });
 });

@@ -29,7 +29,7 @@ export interface ProfileData {
   softSkills: string[];
 }
 
-export type ProjectCategory = "all" | "mobile" | "web" | "systems" | "ai-data";
+export type ProjectCategory = "all" | "mobile" | "web" | "ai-data";
 
 export type ReleasePlatform = "android" | "ios";
 
@@ -115,23 +115,10 @@ export interface TimelineItem {
   tags: string[];
 }
 
-export interface ServicePackage {
-  id: string;
+export interface PrimaryServicePackage {
+  id: "landing-page" | "web-app-si" | "mobile-android" | (string & {});
   title: LocalizedText;
   badge?: LocalizedText;
-  startingPrice: LocalizedText;
-  estimatedDuration: LocalizedText;
-  pricingNote: LocalizedText;
-  description: LocalizedText;
-  deliverables: {
-    id: string[];
-    en: string[];
-  };
-  techStack: string[];
-}
-
-export interface PrimaryServicePackage extends ServicePackage {
-  id: "landing-page" | "web-app-si" | "mobile-android" | (string & {});
   price: LocalizedText;
   duration: LocalizedText;
   audience: LocalizedText;
@@ -149,16 +136,9 @@ export interface CustomConsultationBanner {
   id: string;
   title: LocalizedText;
   price: LocalizedText;
-  startingPrice: LocalizedText;
   description: LocalizedText;
   referenceProject?: string;
   whatsappMessage: LocalizedText;
-}
-
-export interface FreelanceServicesCatalog {
-  primaryPackages: PrimaryServicePackage[];
-  customBanner: CustomConsultationBanner;
-  scopeNotes: LocalizedText;
 }
 
 export interface ContactConfig {

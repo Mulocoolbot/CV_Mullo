@@ -1,7 +1,6 @@
 import type {
   ContactConfig,
   CustomConsultationBanner,
-  FreelanceServicesCatalog,
   Language,
   LocalizedText,
   PrimaryServicePackage,
@@ -22,43 +21,8 @@ export const scopeNotes: LocalizedText = {
   en: "Includes up to 2 major revisions. Domain, server hosting, and Google Play Store developer fees are covered by the client as needed.",
 };
 
-export const transparentScopeNotes: LocalizedText = scopeNotes;
-
-interface PrimaryPackageInput {
-  id: PrimaryServicePackage["id"];
-  title: LocalizedText;
-  badge?: LocalizedText;
-  price: LocalizedText;
-  duration: LocalizedText;
-  audience: LocalizedText;
-  benefits: {
-    id: string[];
-    en: string[];
-  };
-  referenceProject: string;
-  techTags: string[];
-  featured: boolean;
-  whatsappMessage: LocalizedText;
-}
-
-/**
- * Builds a primary service package with backward-compatible field aliases
- * so existing UI consumers and new pricing layouts share one source of truth.
- */
-function createPrimaryPackage(input: PrimaryPackageInput): PrimaryServicePackage {
-  return {
-    ...input,
-    startingPrice: input.price,
-    estimatedDuration: input.duration,
-    pricingNote: scopeNotes,
-    description: input.audience,
-    deliverables: input.benefits,
-    techStack: input.techTags,
-  };
-}
-
 export const primaryPackages: PrimaryServicePackage[] = [
-  createPrimaryPackage({
+  {
     id: "landing-page",
     title: {
       id: "Web Profil & Landing Page",
@@ -95,8 +59,8 @@ export const primaryPackages: PrimaryServicePackage[] = [
       id: "Halo Ahmad, saya melihat portofoliomu dan tertarik konsultasi untuk pembuatan Web Profil & Landing Page (Mulai Rp 500.000).",
       en: "Hi Ahmad, I checked your portfolio and would like to consult about a Profile Web & Landing Page (Starting from Rp 500K).",
     },
-  }),
-  createPrimaryPackage({
+  },
+  {
     id: "web-app-si",
     title: {
       id: "Sistem Informasi & Web App",
@@ -130,15 +94,15 @@ export const primaryPackages: PrimaryServicePackage[] = [
         "Secure multi-role access control (Admin, Staff, User)",
       ],
     },
-    referenceProject: "Sistem Presensi Murid & Meta Trade",
+    referenceProject: "Fact Check & BEDULANG SuperApp",
     techTags: ["Laravel", "Next.js", "REST API", "MySQL"],
     featured: true,
     whatsappMessage: {
       id: "Halo Ahmad, saya melihat portofoliomu dan tertarik konsultasi untuk pembuatan Sistem Informasi / Web App (Mulai Rp 1.500.000).",
       en: "Hi Ahmad, I checked your portfolio and would like to consult about an Information System / Web App (Starting from Rp 1.5M).",
     },
-  }),
-  createPrimaryPackage({
+  },
+  {
     id: "mobile-android",
     title: {
       id: "Aplikasi Mobile Android",
@@ -175,13 +139,8 @@ export const primaryPackages: PrimaryServicePackage[] = [
       id: "Halo Ahmad, saya melihat portofoliomu dan tertarik konsultasi untuk pembuatan Aplikasi Mobile Android (Mulai Rp 2.000.000).",
       en: "Hi Ahmad, I checked your portfolio and would like to consult about an Android Mobile Application (Starting from Rp 2M).",
     },
-  }),
+  },
 ];
-
-const customBannerPrice: LocalizedText = {
-  id: "Mulai Rp 150.000 / Jam atau Per Sprint",
-  en: "Starting from Rp 150K / Hour or Per Sprint",
-};
 
 export const customBanner: CustomConsultationBanner = {
   id: "custom-collaboration-ai-rd",
@@ -189,36 +148,21 @@ export const customBanner: CustomConsultationBanner = {
     id: "Kolaborasi Part-Time & R&D AI",
     en: "Part-Time Collaboration & AI R&D",
   },
-  price: customBannerPrice,
-  startingPrice: customBannerPrice,
+  price: {
+    id: "Mulai Rp 150.000 / Jam atau Per Sprint",
+    en: "Starting from Rp 150K / Hour or Per Sprint",
+  },
   description: {
     id: "Punya ide sistem khusus, butuh riset AI/Python, atau masih bingung menentukan paket yang pas? Diskusikan kebutuhanmu secara gratis.",
     en: "Have a custom system idea, need AI/Python R&D, or unsure which package fits best? Let's discuss your requirements for free.",
   },
-  referenceProject: "Fact Check & Milo.AI",
+  referenceProject: "Fact Check & 3D Interactive Web",
   whatsappMessage: {
     id: "Halo Ahmad, saya ingin berdiskusi mengenai kolaborasi Part-Time / R&D AI atau konsultasi kebutuhan sistem khusus.",
     en: "Hi Ahmad, I would like to discuss a Part-Time / AI R&D collaboration or custom system consultation.",
   },
 };
 
-export const freelanceServicesData: FreelanceServicesCatalog = {
-  primaryPackages,
-  customBanner,
-  scopeNotes,
-};
-
-export type ServicesDataCollection = PrimaryServicePackage[] &
-  FreelanceServicesCatalog;
-
-export const servicesData: ServicesDataCollection = Object.assign(
-  [...primaryPackages],
-  freelanceServicesData
-);
-
-/**
- * Encodes a pre-filled WhatsApp message into a direct wa.me URL.
- */
 export function buildDirectWhatsAppUrl(message: string): string {
   return `https://wa.me/${contactConfig.whatsappApiNumber}?text=${encodeURIComponent(
     message.trim()
@@ -236,7 +180,8 @@ export function buildWhatsAppApiUrl({
   projectNotes: string;
   lang: Language;
 }): string {
-  const safeName = clientName.trim() || (lang === "id" ? "Calon Mitra" : "Partner");
+  const safeName =
+    clientName.trim() || (lang === "id" ? "Calon Mitra" : "Partner");
   const safeService =
     serviceTitle.trim() ||
     (lang === "id" ? "Konsultasi Umum" : "General Inquiry");
