@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Printer, X } from "lucide-react";
+import { useScrollLock } from "@/components/SmoothScrollProvider";
 import {
   skillCategories,
   skillsData,
@@ -26,6 +27,7 @@ function formatDisplayUrl(url: string): string {
 export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
   const { lang, theme, accent } = usePreferences();
   const currentAccent = accentPalette[accent];
+  useScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) {
@@ -82,6 +84,7 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
   const modalContent = (
     <div
       data-testid="ats-resume-modal"
+      data-lenis-prevent
       role="dialog"
       aria-modal="true"
       aria-label={
@@ -112,7 +115,7 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
               type="button"
               data-testid="btn-print-ats-cv"
               onClick={handlePrintCv}
-              className={`inline-flex items-center gap-2 rounded-xl ${currentAccent.bg} px-4 py-2 text-xs font-bold text-zinc-950 transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2`}
+              className={`inline-flex items-center gap-2 rounded-xl ${currentAccent.bg} px-4 py-2 text-xs font-bold text-white transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2`}
             >
               <Printer aria-hidden="true" className="h-4 w-4" />
               <span>

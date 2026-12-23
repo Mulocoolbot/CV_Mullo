@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { metadata } from "@/app/layout";
 import HomePage from "@/app/page";
 import {
-  MeridianGlobeBackground,
   OpticalVortexSculpture,
   RubiksCubeSculpture,
   TrefoilKnotSculpture,
@@ -261,8 +260,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     expect(screen.queryByTestId("ats-resume-modal")).not.toBeInTheDocument();
   });
 
-  it("mounts all 4 unified 3D wireframe sculptures, handles click impulse, and syncs theme", () => {
-    expect(typeof MeridianGlobeBackground).toBe("function");
+  it("mounts the 3 unified 3D wireframe sculptures, handles click impulse, and syncs theme", () => {
     expect(typeof OpticalVortexSculpture).toBe("function");
     expect(typeof TrefoilKnotSculpture).toBe("function");
     expect(typeof RubiksCubeSculpture).toBe("function");
@@ -270,10 +268,9 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     vi.useFakeTimers();
     render(<HomePage />);
 
-    const globe = screen.getByTestId("neural-globe-bg");
-    expect(globe).toHaveAttribute("data-globe-style", "y2k-meridian");
-    expect(globe).toHaveAttribute("data-theme-mode", "light");
-    expect(screen.getByTestId("y2k-globe-meridians")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("meridian-globe-bg")
+    ).not.toBeInTheDocument();
     expect(screen.getByTestId("sculpture-trefoil-knot")).toHaveAttribute(
       "data-loop-mode",
       "rope-flow"
@@ -310,10 +307,6 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     );
     fireEvent.click(screen.getByTestId("btn-theme-toggle"));
     expect(screen.getByTestId("card-3d-canvas")).toHaveAttribute(
-      "data-theme-mode",
-      "dark"
-    );
-    expect(screen.getByTestId("neural-globe-bg")).toHaveAttribute(
       "data-theme-mode",
       "dark"
     );

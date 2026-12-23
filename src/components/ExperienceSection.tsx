@@ -62,8 +62,9 @@ export function ExperienceSection() {
     >
       <div className={`grid lg:grid-cols-12 border w-full ${studioFrame}`}>
         <div
+          id="experience"
           data-testid="skills-matrix-block"
-          className={`lg:col-span-5 min-w-0 max-w-full overflow-hidden p-4 sm:p-6 border-b lg:border-b-0 lg:border-r space-y-5 ${gridBorder}`}
+          className={`scroll-mt-24 lg:col-span-5 min-w-0 max-w-full overflow-hidden p-4 sm:p-6 border-b lg:border-b-0 lg:border-r space-y-5 ${gridBorder}`}
         >
           <div className="space-y-4 min-w-0">
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -143,8 +144,9 @@ export function ExperienceSection() {
         </div>
 
         <div
+          id="timeline"
           data-testid="timeline-block"
-          className="lg:col-span-7 min-w-0 max-w-full overflow-hidden p-4 sm:p-6 space-y-5"
+          className="scroll-mt-24 lg:col-span-7 min-w-0 max-w-full overflow-hidden p-4 sm:p-6 space-y-5"
         >
           <div className="space-y-3 min-w-0">
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">

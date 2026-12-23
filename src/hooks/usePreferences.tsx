@@ -27,30 +27,30 @@ export interface ThemeTokens {
 
 export const themeTokens: Record<ThemeMode, ThemeTokens> = {
   light: {
-    bgPrimary: "bg-[#F7F6F2]",
-    bgSurface: "bg-white/90",
-    textPrimary: "text-[#121316]",
-    textMuted: "text-[#5A5D64]",
-    border: "border-[#E2E0D8]",
+    bgPrimary: "bg-[#F4F3EF]",
+    bgSurface: "bg-[#FFFFFF]/90",
+    textPrimary: "text-[#121311]",
+    textMuted: "text-[#5C5E58]",
+    border: "border-[#DFDDD5]",
     secondaryHex: "#2563EB",
     secondaryBg: "bg-[#2563EB] text-white",
     secondaryText: "text-[#2563EB]",
-    tertiaryHex: "#FF5A36",
-    tertiaryBg: "bg-[#FF5A36] text-white",
-    tertiaryText: "text-[#FF5A36]",
+    tertiaryHex: "#D94E2A",
+    tertiaryBg: "bg-[#D94E2A] text-white",
+    tertiaryText: "text-[#D94E2A]",
   },
   dark: {
-    bgPrimary: "bg-[#0D0F12]",
-    bgSurface: "bg-[#15181E]/90",
+    bgPrimary: "bg-[#10110F]",
+    bgSurface: "bg-[#161816]/90",
     textPrimary: "text-[#F4F3EF]",
-    textMuted: "text-[#9CA3AF]",
-    border: "border-[#262932]",
-    secondaryHex: "#3B82F6",
+    textMuted: "text-[#9A9C95]",
+    border: "border-[#262825]",
+    secondaryHex: "#60A5FA",
     secondaryBg: "bg-[#2563EB] text-white",
-    secondaryText: "text-[#3B82F6]",
-    tertiaryHex: "#FF5A36",
-    tertiaryBg: "bg-[#FF5A36] text-white",
-    tertiaryText: "text-[#FF5A36]",
+    secondaryText: "text-[#60A5FA]",
+    tertiaryHex: "#E85D38",
+    tertiaryBg: "bg-[#D94E2A] text-white",
+    tertiaryText: "text-[#E85D38]",
   },
 };
 
@@ -64,9 +64,9 @@ export interface AccentTokens {
 
 const cobaltAccent: AccentTokens = {
   bg: "bg-[#2563EB]",
-  text: "text-[#2563EB]",
-  border: "border-[#2563EB]/30",
-  ring: "ring-[#2563EB]/40",
+  text: "text-[#2563EB] dark:text-[#60A5FA]",
+  border: "border-[#DFDDD5] dark:border-[#262825]",
+  ring: "ring-[#2563EB]/30",
   hex: "#2563EB",
 };
 
@@ -276,8 +276,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         data-theme={prefs.theme}
         className={`min-h-screen relative transition-colors duration-300 ${
           prefs.theme === "light"
-            ? "bg-[#F7F6F2] text-[#121316]"
-            : "bg-[#0D0F12] text-[#F4F3EF]"
+            ? "bg-[#F4F3EF] text-[#121311]"
+            : "bg-[#10110F] text-[#F4F3EF]"
         }`}
       >
         {children}

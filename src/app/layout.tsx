@@ -34,9 +34,8 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      data-theme="dark"
-      data-accent="emerald"
-      className="dark"
+      data-theme="light"
+      data-accent="blue"
       suppressHydrationWarning
     >
       <head>

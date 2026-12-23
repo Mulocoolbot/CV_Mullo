@@ -1,346 +1,257 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
-import { themeTokens, usePreferences } from "@/hooks/usePreferences";
+import { useEffect, useRef, useState } from "react";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { AtsResumeModal } from "@/components/AtsResumeModal";
+import {
+  NavbarMenuOverlay,
+  type NavMenuItem,
+} from "@/components/NavbarMenuOverlay";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { usePreferences } from "@/hooks/usePreferences";
+
+const TRACKED_SECTION_IDS = ["contact", "timeline", "experience", "projects"];
 
 export function TopNavbar() {
   const { lang, theme, toggleLanguage, toggleTheme } = usePreferences();
-  const tokens = themeTokens[theme];
+  const { scrollTo } = useSmoothScroll();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [activeSection, setActiveSection] = useState<string>("hero");
   const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
+  const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [isCvOpen, setIsCvOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    const trackedSections = [
-      "services-contact-section",
-      "experience-section",
-      "portfolio-section",
-    ];
-
     const handleScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 12);
+
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+      const ratio = maxScroll > 0 ? (y / maxScroll) * 100 : 0;
       setScrollProgress(Math.min(100, Math.max(0, ratio)));
 
       let currentSection = "hero";
-      for (const sectionId of trackedSections) {
+      for (const sectionId of TRACKED_SECTION_IDS) {
         const element = document.getElementById(sectionId);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 180) {
-            currentSection = sectionId;
-            break;
-          }
+        if (element && element.getBoundingClientRect().top <= 180) {
+          currentSection = sectionId;
+          break;
         }
       }
       setActiveSection(currentSection);
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsSidebarOpen(false);
-      }
     };
 
     if (window.scrollY > 0) {
       handleScroll();
     }
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
-  const navLinks = [
-    {
-      sectionId: "hero",
-      testId: "nav-link-hero",
-      href: "#",
-      label: lang === "id" ? "Profil" : "Profile",
-    },
-    {
-      sectionId: "portfolio-section",
-      testId: "nav-link-portfolio",
-      href: "#portfolio-section",
-      label: lang === "id" ? "Proyek" : "Projects",
-    },
-    {
-      sectionId: "experience-section",
-      testId: "nav-link-experience",
-      href: "#experience-section",
-      label: lang === "id" ? "Pengalaman" : "Experience",
-    },
-    {
-      sectionId: "services-contact-section",
-      testId: "nav-link-services",
-      href: "#services-contact-section",
-      label: lang === "id" ? "Layanan" : "Services",
-    },
-  ];
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMenuOpen]);
 
-  const handleLinkClick = (sectionId: string) => {
-    setActiveSection(sectionId);
-    setIsSidebarOpen(false);
+  const handleNavigate = (item: NavMenuItem) => {
+    setActiveSection(item.id);
+    setIsMenuOpen(false);
+    scrollTo(item.href);
   };
 
+  const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    setActiveSection("hero");
+    setIsMenuOpen(false);
+    scrollTo("#");
+  };
+
+  const handleOpenCvFromOverlay = () => {
+    setIsMenuOpen(false);
+    setIsCvOpen(true);
+  };
+
+  const barSurface =
+    isScrolled || isMenuOpen
+      ? "bg-[#F4F3EF]/85 dark:bg-[#10110F]/85 backdrop-blur-md border-b border-[#DFDDD5] dark:border-[#262825]"
+      : "bg-transparent border-b border-transparent";
+
   return (
-    <header
-      data-testid="top-navbar"
-      className="fixed top-0 md:top-3 inset-x-0 z-50 w-full max-w-7xl mx-auto px-0 md:px-6"
-    >
-      {isSidebarOpen && (
-        <div
-          data-testid="sidebar-backdrop"
-          aria-hidden="true"
-          onClick={() => setIsSidebarOpen(false)}
-          className="md:hidden fixed inset-0 top-14 bg-black/50 backdrop-blur-xs z-40"
-        />
-      )}
-
-      <div
-        className={`w-full h-14 px-4 sm:px-5 md:rounded-none border-b md:border backdrop-blur-md flex items-center justify-between relative z-50 transition-colors duration-300 ${tokens.bgSurface} ${tokens.border}`}
+    <>
+      <header
+        data-testid="top-navbar"
+        className={`fixed inset-x-0 top-0 z-50 w-full transition-colors duration-200 print:hidden ${barSurface}`}
       >
-        <a
-          href="#"
-          data-cursor="pointer"
-          onClick={() => handleLinkClick("hero")}
-          className="inline-flex items-center gap-2.5 text-sm tracking-tight truncate max-w-[180px] sm:max-w-none font-bold"
-        >
-          <span
-            aria-hidden="true"
-            className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#FF5A36]"
-          />
-          <span className="truncate">Ahmad Mulia</span>
-        </a>
-
-        <button
-          type="button"
-          data-testid="btn-sidebar-toggle"
-          data-cursor="pointer"
-          aria-expanded={isSidebarOpen}
-          aria-label={lang === "id" ? "Buka menu" : "Toggle menu"}
-          onClick={() => setIsSidebarOpen((prev) => !prev)}
-          className={`md:hidden p-2 border transition-colors ${tokens.border} ${tokens.bgPrimary}`}
-        >
-          {isSidebarOpen ? (
-            <X aria-hidden="true" className="h-5 w-5" />
-          ) : (
-            <Menu aria-hidden="true" className="h-5 w-5" />
-          )}
-        </button>
-
-        <div
-          data-testid="collapsible-sidebar"
-          data-open={isSidebarOpen ? "true" : "false"}
-          className={`fixed md:static top-14 right-0 h-[calc(100dvh-3.5rem)] md:h-auto w-[280px] max-w-[85vw] md:w-auto md:max-w-none z-50 p-5 md:p-0 border-l md:border-0 shadow-2xl md:shadow-none flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6 overflow-y-auto md:overflow-visible transition-transform duration-300 ease-in-out ${
-            theme === "dark"
-              ? "bg-[#15181E] md:bg-transparent"
-              : "bg-white md:bg-transparent"
-          } ${tokens.border} ${
-            isSidebarOpen ? "translate-x-0" : "translate-x-full md:translate-x-0"
-          }`}
-        >
-          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-4 md:gap-2">
-            <div
-              className={`md:hidden flex items-center justify-between pb-3 border-b ${tokens.border}`}
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8">
+          <div className="flex items-center gap-4 min-w-0">
+            <a
+              href="#"
+              title="Mulocoolbot"
+              aria-label="Mulocoolbot"
+              onClick={handleBrandClick}
+              className="text-base font-semibold tracking-[-0.03em] text-[#121311] transition-opacity duration-150 hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#F4F3EF]"
             >
-              <span className="text-xs font-mono font-bold uppercase tracking-wider">
-                {lang === "id" ? "Menu & Pengaturan" : "Menu & Settings"}
-              </span>
-              <button
-                type="button"
-                data-testid="btn-sidebar-close"
-                aria-label={lang === "id" ? "Tutup menu" : "Close menu"}
-                onClick={() => setIsSidebarOpen(false)}
-                className={`p-1.5 border ${tokens.border}`}
-              >
-                <X aria-hidden="true" className="h-4 w-4" />
-              </button>
-            </div>
+              mullo.
+            </a>
 
-            <nav
-              aria-label={
-                lang === "id" ? "Navigasi utama" : "Primary navigation"
-              }
-              className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-1"
-            >
-              {navLinks.map((link) => {
-                const isActive = activeSection === link.sectionId;
-                return (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    data-testid={link.testId}
-                    data-active={isActive ? "true" : "false"}
-                    data-cursor="pointer"
-                    onClick={() => handleLinkClick(link.sectionId)}
-                    className={`rounded-lg px-3 py-2 md:px-2.5 md:py-1 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-[#2563EB]/10 text-[#2563EB]"
-                        : `${tokens.textMuted} ${
-                            theme === "light"
-                              ? "hover:text-[#2563EB]"
-                              : "hover:text-[#3B82F6]"
-                          }`
-                    }`}
-                  >
-                    {link.label}
-                  </a>
-                );
-              })}
-            </nav>
+            <span
+              aria-hidden="true"
+              className="hidden h-3.5 w-px bg-[#DFDDD5] dark:bg-[#262825] sm:inline-block"
+            />
+
+            <span className="hidden items-center gap-2 font-mono text-[11px] text-[#5C5E58] dark:text-[#9A9C95] sm:inline-flex">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
+              />
+              <span>Available · WIB</span>
+            </span>
           </div>
 
-          <div
-            className={`pt-4 md:pt-0 border-t md:border-0 flex flex-col md:flex-row items-stretch md:items-center gap-3 ${tokens.border}`}
-          >
-            <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              data-testid="btn-lang-toggle"
+              onClick={toggleLanguage}
+              aria-label={
+                lang === "id"
+                  ? "Ganti bahasa ke Inggris"
+                  : "Switch language to Indonesian"
+              }
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#DFDDD5] bg-[#FFFFFF]/70 px-3 font-mono text-[11px] transition-all duration-150 ease-out hover:border-[#121311]/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-[#262825] dark:bg-[#161816]/70 dark:hover:border-[#F4F3EF]/40"
+            >
               <span
-                className={`md:hidden text-xs font-mono font-semibold uppercase tracking-wider ${tokens.textMuted}`}
+                className={
+                  lang === "id"
+                    ? "font-semibold text-[#121311] dark:text-[#F4F3EF]"
+                    : "text-[#5C5E58] dark:text-[#9A9C95]"
+                }
               >
-                {lang === "id" ? "Bahasa" : "Language"}
+                ID
               </span>
-              <button
-                type="button"
-                data-testid="btn-lang-toggle"
-                data-cursor="pointer"
-                onClick={toggleLanguage}
-                aria-label="Toggle Language"
-                className={`relative inline-flex items-center h-9 w-[76px] shrink-0 rounded-full p-1 transition-colors duration-300 border ${tokens.border} ${tokens.bgPrimary}`}
+              <span aria-hidden="true" className="text-[#5C5E58]/60 dark:text-[#9A9C95]/60">
+                /
+              </span>
+              <span
+                className={
+                  lang === "en"
+                    ? "font-semibold text-[#121311] dark:text-[#F4F3EF]"
+                    : "text-[#5C5E58] dark:text-[#9A9C95]"
+                }
               >
-                <span
+                EN
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="btn-theme-toggle"
+              data-theme-state={theme}
+              onClick={toggleTheme}
+              aria-label={
+                lang === "id" ? "Ganti tema tampilan" : "Toggle color theme"
+              }
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#DFDDD5] bg-[#FFFFFF]/70 px-3 font-mono text-[11px] text-[#121311] transition-all duration-150 ease-out hover:border-[#121311]/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-[#262825] dark:bg-[#161816]/70 dark:text-[#F4F3EF] dark:hover:border-[#F4F3EF]/40"
+            >
+              <span className="relative flex h-3.5 w-3.5 items-center justify-center">
+                <Sun
+                  data-testid="icon-sun"
                   aria-hidden="true"
-                  className={`absolute top-1 bottom-1 w-[32px] rounded-full bg-[#2563EB] transition-transform duration-300 ease-out ${
-                    lang === "id" ? "translate-x-0" : "translate-x-[34px]"
+                  className={`absolute h-3.5 w-3.5 transition-all duration-200 ${
+                    theme === "light"
+                      ? "scale-100 rotate-0 opacity-100"
+                      : "scale-0 rotate-90 opacity-0"
                   }`}
                 />
-                <span
-                  className={`relative z-10 flex-1 text-center text-xs font-semibold tracking-wide transition-colors duration-300 ${
-                    lang === "id" ? "text-white" : tokens.textMuted
+                <Moon
+                  data-testid="icon-moon"
+                  aria-hidden="true"
+                  className={`absolute h-3.5 w-3.5 transition-all duration-200 ${
+                    theme === "dark"
+                      ? "scale-100 rotate-0 opacity-100"
+                      : "scale-0 -rotate-90 opacity-0"
                   }`}
-                >
-                  ID
-                </span>
-                <span
-                  className={`relative z-10 flex-1 text-center text-xs font-semibold tracking-wide transition-colors duration-300 ${
-                    lang === "en" ? "text-white" : tokens.textMuted
-                  }`}
-                >
-                  EN
-                </span>
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <span
-                className={`md:hidden text-xs font-mono font-semibold uppercase tracking-wider ${tokens.textMuted}`}
-              >
-                {lang === "id" ? "Tema" : "Theme"}
+                />
               </span>
-              <button
-                type="button"
-                data-testid="btn-theme-toggle"
-                data-theme-state={theme}
-                data-cursor="pointer"
-                onClick={toggleTheme}
-                aria-label="Toggle Theme"
-                className={`relative inline-flex items-center h-9 w-[68px] shrink-0 rounded-full p-1 transition-colors duration-500 border overflow-hidden ${
-                  theme === "light"
-                    ? "bg-[#FDF8EE] border-[#E2E0D8]"
-                    : "bg-[#0B0E17] border-[#262932]"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-                    theme === "light" ? "opacity-100" : "opacity-0"
-                  }`}
-                >
-                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FF5A36]/25 blur-[1px]" />
-                  <span className="absolute right-3.5 bottom-2 h-1.5 w-1.5 rounded-full bg-amber-400/50" />
-                </span>
+              <span className="hidden md:inline">
+                {theme === "dark" ? "Dark" : "Light"}
+              </span>
+            </button>
 
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-                    theme === "dark" ? "opacity-100" : "opacity-0"
-                  }`}
-                >
-                  <span className="absolute left-2.5 top-2 h-1 w-1 rounded-full bg-blue-200/90" />
-                  <span className="absolute left-5 top-4 h-0.5 w-0.5 rounded-full bg-white/80" />
-                  <span className="absolute left-3 bottom-2 h-1 w-1 rounded-full bg-blue-300/75" />
-                </span>
+            <button
+              type="button"
+              data-testid="btn-nav-cv"
+              onClick={() => setIsCvOpen(true)}
+              className="inline-flex min-h-[36px] items-center rounded-full border border-[#DFDDD5] bg-[#FFFFFF]/70 px-3 font-mono text-[11px] font-medium text-[#121311] transition-all duration-150 ease-out hover:border-[#121311]/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-[#262825] dark:bg-[#161816]/70 dark:text-[#F4F3EF] dark:hover:border-[#F4F3EF]/40"
+            >
+              CV
+            </button>
 
-                <span
-                  aria-hidden="true"
-                  className={`relative z-10 h-7 w-7 rounded-full flex items-center justify-center shadow-sm transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                    theme === "light"
-                      ? "translate-x-0 bg-[#FF5A36] text-white"
-                      : "translate-x-[32px] bg-[#2563EB] text-white"
-                  }`}
-                >
-                  <svg
-                    data-testid="icon-sun"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={`absolute h-4 w-4 transition-all duration-500 ease-out ${
-                      theme === "light"
-                        ? "scale-100 rotate-0 opacity-100"
-                        : "scale-0 rotate-90 opacity-0"
-                    }`}
-                  >
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2" />
-                    <path d="M12 20v2" />
-                    <path d="m4.93 4.93 1.41 1.41" />
-                    <path d="m17.66 17.66 1.41 1.41" />
-                    <path d="M2 12h2" />
-                    <path d="M20 12h2" />
-                    <path d="m6.34 17.66-1.41 1.41" />
-                    <path d="m19.07 4.93-1.41 1.41" />
-                  </svg>
-
-                  <svg
-                    data-testid="icon-moon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={`absolute h-4 w-4 transition-all duration-500 ease-out ${
-                      theme === "light"
-                        ? "scale-0 -rotate-90 opacity-0"
-                        : "scale-100 rotate-0 opacity-100"
-                    }`}
-                  >
-                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                  </svg>
-                </span>
-              </button>
-            </div>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              data-testid="btn-menu-toggle"
+              aria-expanded={isMenuOpen}
+              aria-controls="editorial-menu-overlay"
+              aria-label={
+                isMenuOpen
+                  ? lang === "id"
+                    ? "Tutup menu"
+                    : "Close menu"
+                  : lang === "id"
+                    ? "Buka menu"
+                    : "Open menu"
+              }
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#121311] px-3.5 font-mono text-[11px] font-medium text-[#F4F3EF] transition-all duration-150 ease-out hover:opacity-85 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#F4F3EF] dark:text-[#10110F]"
+            >
+              <span>{isMenuOpen ? "Close" : "Menu"}</span>
+              {isMenuOpen ? (
+                <X aria-hidden="true" className="h-3.5 w-3.5" />
+              ) : (
+                <Menu aria-hidden="true" className="h-3.5 w-3.5" />
+              )}
+            </button>
           </div>
         </div>
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px overflow-hidden"
         >
           <div
             data-testid="navbar-scroll-progress"
             style={{ width: `${scrollProgress}%` }}
-            className="h-full bg-[#2563EB] transition-all duration-150"
+            className="h-full bg-[#121311] transition-all duration-150 dark:bg-[#F4F3EF]"
           />
         </div>
-      </div>
-    </header>
+      </header>
+
+      {isMenuOpen && (
+        <NavbarMenuOverlay
+          lang={lang}
+          activeSection={activeSection}
+          onNavigate={handleNavigate}
+          onOpenCv={handleOpenCvFromOverlay}
+        />
+      )}
+
+      <AtsResumeModal isOpen={isCvOpen} onClose={() => setIsCvOpen(false)} />
+    </>
   );
 }

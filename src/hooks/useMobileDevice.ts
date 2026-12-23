@@ -1,22 +1,32 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 
-export function useMobileDevice() {
-  const [isMobile, setIsMobile] = useState(
-    () => typeof window !== "undefined" && window.innerWidth < 768
+function subscribeResize(listener: () => void): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+  window.addEventListener("resize", listener, { passive: true });
+  return () => window.removeEventListener("resize", listener);
+}
+
+function getIsMobileSnapshot(): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+  return window.innerWidth < 768;
+}
+
+function getServerIsMobileSnapshot(): boolean {
+  return false;
+}
+
+export function useMobileDevice(): { isMobile: boolean } {
+  const isMobile = useSyncExternalStore(
+    subscribeResize,
+    getIsMobileSnapshot,
+    getServerIsMobileSnapshot
   );
-
-  useEffect(() => {
-    const evaluateDevice = () => {
-      const mobileWidth = window.innerWidth < 768;
-      setIsMobile(mobileWidth);
-    };
-
-    evaluateDevice();
-    window.addEventListener("resize", evaluateDevice, { passive: true });
-    return () => window.removeEventListener("resize", evaluateDevice);
-  }, []);
 
   return { isMobile };
 }

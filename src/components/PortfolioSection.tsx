@@ -16,6 +16,7 @@ import {
   ProjectModalDownloadSection,
 } from "@/components/ProjectDownloadControls";
 import { ProjectCardThumbnail } from "@/components/ProjectCardThumbnail";
+import { useScrollLock } from "@/components/SmoothScrollProvider";
 import { TrefoilKnotSculpture } from "@/components/WireframeSculptures3D";
 import { projectCategories, projectsData } from "@/data/projects";
 import { themeTokens, usePreferences } from "@/hooks/usePreferences";
@@ -36,6 +37,7 @@ export function PortfolioSection() {
     rotateX: number;
     rotateY: number;
   } | null>(null);
+  useScrollLock(Boolean(selectedProject));
 
   const gridBorder =
     theme === "dark" ? "border-[#232329]" : "border-[#E5E3DC]";
@@ -143,6 +145,7 @@ export function PortfolioSection() {
       data-testid="portfolio-section"
       className="scroll-mt-20 w-full max-w-7xl mx-auto px-4 sm:px-8 py-8 md:py-10 overflow-hidden"
     >
+      <span id="projects" className="block scroll-mt-24" aria-hidden="true" />
       <div className={`grid lg:grid-cols-12 border mb-6 items-center w-full ${studioFrame}`}>
         <div
           className={`lg:col-span-8 min-w-0 max-w-full overflow-hidden p-4 sm:p-6 border-b lg:border-b-0 lg:border-r space-y-4 ${gridBorder}`}
@@ -302,12 +305,14 @@ export function PortfolioSection() {
       {selectedProject && (
         <div
           data-testid="case-study-modal"
+          data-lenis-prevent
           role="dialog"
           aria-modal="true"
           aria-labelledby="case-study-modal-title"
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-6"
         >
           <div
+            data-lenis-prevent
             className={`max-h-[90vh] w-full max-w-3xl overflow-y-auto border p-5 sm:p-8 ${studioFrame} ${tokens.textPrimary}`}
           >
             <div

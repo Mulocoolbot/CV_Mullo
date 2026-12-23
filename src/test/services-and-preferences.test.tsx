@@ -1,15 +1,13 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
-import { CustomCursor } from "@/components/CustomCursor";
-import { MeridianGlobeBackground } from "@/components/WireframeSculptures3D";
+import { SmoothScrollProvider, useSmoothScroll } from "@/components/SmoothScrollProvider";
 import {
   buildDirectWhatsAppUrl,
   customBanner,
   primaryPackages,
   scopeNotes,
 } from "@/data/services";
-import { PreferencesProvider } from "@/hooks/usePreferences";
 import { GMAIL_API_ENDPOINT } from "@/utils/gmailService";
 
 vi.mock("@react-three/fiber", () => ({
@@ -261,98 +259,116 @@ describe("Services, Contact, Preferences & Responsive UI Suite", () => {
     );
   });
 
-  it("initializes light theme, navbar scroll-spy, sidebar controls, and persists language/theme in localStorage", () => {
+  it("initializes light theme, floating navbar, expressive menu overlay, and persists language/theme in localStorage", () => {
     render(<HomePage />);
 
-    expect(screen.getByTestId("theme-container")).toHaveClass("bg-[#F7F6F2]");
+    expect(screen.getByTestId("theme-container")).toHaveClass("bg-[#F4F3EF]");
     expect(screen.getByTestId("top-navbar")).toBeInTheDocument();
     expect(screen.getByTestId("hero-section").className).toMatch(/pt-24|pt-28/);
     expect(screen.queryByTestId("btn-settings-toggle")).toBeNull();
     expect(screen.queryByTestId("settings-popover-card")).toBeNull();
     expect(document.body.textContent).not.toContain("//");
-
-    expect(screen.getByTestId("nav-link-hero")).toHaveAttribute(
-      "data-active",
-      "true"
-    );
-    expect(screen.getByTestId("nav-link-portfolio")).toBeInTheDocument();
-    expect(screen.getByTestId("nav-link-experience")).toBeInTheDocument();
-    expect(screen.getByTestId("nav-link-services")).toBeInTheDocument();
     expect(screen.getByTestId("navbar-scroll-progress")).toBeInTheDocument();
-
-    const sidebar = screen.getByTestId("collapsible-sidebar");
-    expect(sidebar).toHaveAttribute("data-open", "false");
-    fireEvent.click(screen.getByTestId("btn-sidebar-toggle"));
-    expect(sidebar).toHaveAttribute("data-open", "true");
-    expect(screen.getByTestId("sidebar-backdrop")).toBeInTheDocument();
 
     const langToggle = screen.getByTestId("btn-lang-toggle");
     const themeToggle = screen.getByTestId("btn-theme-toggle");
-    expect(sidebar).toContainElement(langToggle);
-    expect(sidebar).toContainElement(themeToggle);
+    const cvButton = screen.getByTestId("btn-nav-cv");
+    const menuButton = screen.getByTestId("btn-menu-toggle");
+
     expect(langToggle).toHaveTextContent("ID");
     expect(langToggle).toHaveTextContent("EN");
     expect(screen.getByTestId("icon-sun")).toBeInTheDocument();
     expect(screen.getByTestId("icon-moon")).toBeInTheDocument();
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByTestId("menu-overlay")).not.toBeInTheDocument();
+
+    fireEvent.click(cvButton);
+    expect(screen.getByTestId("ats-resume-modal")).toBeVisible();
+    fireEvent.click(screen.getByTestId("btn-close-ats-cv"));
+    expect(screen.queryByTestId("ats-resume-modal")).not.toBeInTheDocument();
+
+    fireEvent.click(menuButton);
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    const overlay = screen.getByTestId("menu-overlay");
+    expect(overlay).toBeInTheDocument();
+    expect(overlay).toHaveAttribute("data-open", "true");
+    expect(overlay).toHaveAttribute("data-lenis-prevent");
+
+    expect(screen.getByTestId("nav-link-work")).toHaveAttribute("href", "#projects");
+    expect(screen.getByTestId("nav-link-work")).toHaveTextContent("5 proyek terpilih");
+    expect(screen.getByTestId("nav-link-capabilities")).toHaveAttribute("href", "#experience");
+    expect(screen.getByTestId("nav-link-capabilities")).toHaveTextContent("Lima hal yang saya bangun");
+    expect(screen.getByTestId("nav-link-experience")).toHaveAttribute("href", "#timeline");
+    expect(screen.getByTestId("nav-link-experience")).toHaveTextContent("Pengalaman & pendidikan");
+    expect(screen.getByTestId("nav-link-contact")).toHaveAttribute("href", "#contact");
+    expect(screen.getByTestId("nav-link-contact")).toHaveTextContent("Terbuka untuk kolaborasi");
+
+    expect(overlay).toHaveTextContent("Bandar Lampung · WIB");
+    expect(overlay).toHaveTextContent("ahmadmuliasaputra1@gmail.com");
 
     fireEvent.click(langToggle);
     expect(screen.getByTestId("status-badge")).toHaveTextContent(
       "Open for Part-time & Freelance"
     );
+    expect(screen.getByTestId("nav-link-work")).toHaveTextContent("5 shipped projects");
+    expect(screen.getByTestId("nav-link-capabilities")).toHaveTextContent("Five things I build");
+    expect(screen.getByTestId("nav-link-experience")).toHaveTextContent("Background & timeline");
+    expect(screen.getByTestId("nav-link-contact")).toHaveTextContent("Open for roles & collaboration");
 
     fireEvent.click(themeToggle);
-    expect(screen.getByTestId("theme-container")).toHaveClass("bg-[#0D0F12]");
+    expect(screen.getByTestId("theme-container")).toHaveClass("bg-[#10110F]");
     expect(themeToggle).toHaveAttribute("data-theme-state", "dark");
 
     const stored = localStorage.getItem("cv_mullo_prefs_v2") ?? "";
     expect(stored).toContain('"theme":"dark"');
     expect(stored).toContain('"lang":"en"');
 
-    fireEvent.click(screen.getByTestId("btn-sidebar-close"));
-    expect(sidebar).toHaveAttribute("data-open", "false");
+    fireEvent.click(screen.getByTestId("nav-link-work"));
+    expect(screen.queryByTestId("menu-overlay")).not.toBeInTheDocument();
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(menuButton);
+    expect(screen.getByTestId("menu-overlay")).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("menu-overlay")).not.toBeInTheDocument();
+    expect(menuButton).toHaveFocus();
+
+    fireEvent.click(menuButton);
+    fireEvent.click(screen.getByTestId("btn-overlay-cv"));
+    expect(screen.queryByTestId("menu-overlay")).not.toBeInTheDocument();
+    expect(screen.getByTestId("ats-resume-modal")).toBeVisible();
   });
 
-  it("switches desktop CustomCursor theme/hover state and unmounts it on mobile or touch devices", () => {
+  it("omits custom cursor and full-page globe, adds data-lenis-prevent on modals, and skips Lenis on reduced motion", () => {
     const { unmount } = render(<HomePage />);
 
-    const cursor = screen.getByTestId("custom-cursor");
-    expect(cursor).toHaveClass("hidden", "md:block", "pointer-events-none");
-    expect(screen.getByTestId("cursor-arrow-svg").innerHTML).toContain(
-      "#111111"
-    );
+    expect(screen.queryByTestId("custom-cursor")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("meridian-globe-bg")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("neural-globe-bg")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId("btn-theme-toggle"));
-    expect(screen.getByTestId("cursor-arrow-svg").innerHTML).toContain(
-      "#FFFFFF"
+    fireEvent.click(screen.getByTestId("btn-nav-cv"));
+    expect(screen.getByTestId("ats-resume-modal")).toHaveAttribute(
+      "data-lenis-prevent"
     );
+    fireEvent.click(screen.getByTestId("btn-close-ats-cv"));
 
-    fireEvent.mouseOver(screen.getByTestId("btn-theme-toggle"));
-    expect(screen.getByTestId("cursor-hand-svg")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("btn-case-study-mfit-gym-tracker"));
+    expect(screen.getByTestId("case-study-modal")).toHaveAttribute(
+      "data-lenis-prevent"
+    );
+    fireEvent.click(screen.getByTestId("btn-close-modal"));
+
+    fireEvent.click(screen.getByTestId("btn-menu-toggle"));
+    expect(screen.getByTestId("menu-overlay")).toHaveAttribute(
+      "data-lenis-prevent"
+    );
     unmount();
 
-    const addListenerSpy = vi.spyOn(window, "addEventListener");
-    Object.defineProperty(window, "innerWidth", {
-      writable: true,
-      configurable: true,
-      value: 375,
-    });
-    const mobileRender = render(
-      <PreferencesProvider>
-        <CustomCursor />
-      </PreferencesProvider>
-    );
-    expect(screen.queryByTestId("custom-cursor")).toBeNull();
-    expect(
-      addListenerSpy.mock.calls.some(([event]) => event === "mousemove")
-    ).toBe(false);
-    mobileRender.unmount();
-
-    resetDesktopEnvironment();
     Object.defineProperty(window, "matchMedia", {
       writable: true,
       configurable: true,
       value: (query: string) => ({
-        matches: query === "(pointer: coarse)" || query === "(hover: none)",
+        matches: query === "(prefers-reduced-motion: reduce)",
         media: query,
         onchange: null,
         addListener: () => {},
@@ -362,36 +378,28 @@ describe("Services, Contact, Preferences & Responsive UI Suite", () => {
         dispatchEvent: () => false,
       }),
     });
-    const coarseRender = render(
-      <PreferencesProvider>
-        <CustomCursor />
-      </PreferencesProvider>
-    );
-    expect(screen.queryByTestId("custom-cursor")).toBeNull();
-    coarseRender.unmount();
 
-    resetDesktopEnvironment();
-    Object.defineProperty(navigator, "maxTouchPoints", {
-      writable: true,
-      configurable: true,
-      value: 5,
-    });
+    function Probe() {
+      const { isActive } = useSmoothScroll();
+      return <div data-testid="lenis-active-state">{String(isActive)}</div>;
+    }
+
     render(
-      <PreferencesProvider>
-        <CustomCursor />
-      </PreferencesProvider>
+      <SmoothScrollProvider>
+        <Probe />
+      </SmoothScrollProvider>
     );
-    expect(screen.queryByTestId("custom-cursor")).toBeNull();
+    expect(screen.getByTestId("lenis-active-state")).toHaveTextContent("false");
   });
 
-  it("applies mobile 3D optimization and meridian globe scaling below 768px", () => {
+  it("applies mobile 3D optimization below 768px", () => {
     Object.defineProperty(window, "innerWidth", {
       writable: true,
       configurable: true,
       value: 375,
     });
 
-    const { unmount } = render(<HomePage />);
+    render(<HomePage />);
     expect(screen.getByTestId("card-3d-canvas")).toHaveAttribute(
       "data-mobile-optimized",
       "true"
@@ -405,41 +413,5 @@ describe("Services, Contact, Preferences & Responsive UI Suite", () => {
       "data-mobile-optimized",
       "false"
     );
-    unmount();
-
-    Object.defineProperty(window, "innerWidth", {
-      writable: true,
-      configurable: true,
-      value: 375,
-    });
-    render(
-      <PreferencesProvider>
-        <MeridianGlobeBackground />
-      </PreferencesProvider>
-    );
-
-    const outerGlobe = screen.getByTestId("meridian-globe-bg");
-    const innerGlobe = screen.getByTestId("neural-globe-bg");
-    expect(outerGlobe).toHaveClass(
-      "fixed",
-      "inset-0",
-      "w-screen",
-      "h-screen",
-      "pointer-events-none",
-      "z-0",
-      "overflow-hidden"
-    );
-    expect(outerGlobe.style.width).toBe("100vw");
-    expect(outerGlobe.style.height).toBe("100vh");
-    expect(outerGlobe).toHaveAttribute("data-globe-scale", "0.72");
-    expect(innerGlobe).toHaveAttribute("data-mobile-optimized", "true");
-    expect(innerGlobe).toHaveAttribute("data-camera-z", "5.2");
-    expect(innerGlobe).toHaveAttribute("data-globe-scale", "0.72");
-
-    act(() => {
-      window.innerWidth = 1280;
-      window.dispatchEvent(new Event("resize"));
-    });
-    expect(outerGlobe).toHaveAttribute("data-globe-scale", "1.35");
   });
 });
