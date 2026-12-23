@@ -4,11 +4,6 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { metadata } from "@/app/layout";
 import HomePage from "@/app/page";
-import {
-  OpticalVortexSculpture,
-  RubiksCubeSculpture,
-  TrefoilKnotSculpture,
-} from "@/components/WireframeSculptures3D";
 import { profileData } from "@/data/profile";
 import { projectsData } from "@/data/projects";
 import { getAssetPath } from "@/utils/assetPath";
@@ -24,14 +19,14 @@ vi.mock("@react-three/fiber", () => ({
 }));
 
 vi.mock("@react-three/drei", () => ({
-  Float: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  OrbitControls: () => null,
-  RoundedBox: ({ children }: { children?: React.ReactNode }) => (
+  ContactShadows: () => null,
+  Environment: ({ children }: { children?: React.ReactNode }) => (
     <div>{children}</div>
   ),
-  Text: ({ children }: { children: React.ReactNode }) => (
-    <span>{children}</span>
-  ),
+  Lightformer: () => null,
+  useGLTF: Object.assign(() => ({ scene: null, nodes: {} }), {
+    preload: vi.fn(),
+  }),
 }));
 
 describe("Profile, Experience, ATS CV & 3D Suite", () => {
@@ -43,27 +38,19 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     vi.useRealTimers();
   });
 
-  it("renders hero identity, avatar, stacks, and switches bio/status across ID and EN", () => {
+  it("renders editorial hero identity, avatar, core stack marquee, and switches copy across ID and EN", () => {
     render(<HomePage />);
 
     expect(screen.getByText("Ahmad Mulia Saputra")).toBeInTheDocument();
     expect(
       screen.getByText("Tersedia untuk Part-time & Freelance")
     ).toBeInTheDocument();
+    expect(screen.getByText("Bandar Lampung · WIB")).toBeInTheDocument();
     expect(
       screen.getByTestId("profile-avatar-img").getAttribute("src")
     ).toContain("/images/profile-mullo.jpg");
 
-    for (const label of [
-      "TypeScript",
-      "Kotlin Multiplatform",
-      "Three.js / WebGL",
-      "PostgreSQL & Drizzle",
-      "Local WASM AI & Neural TTS",
-      "Blender PBR & 3D Pipeline",
-      "Leadership",
-      "Public Speaking",
-    ]) {
+    for (const label of profileData.coreStack) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
 
@@ -71,9 +58,8 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     expect(screen.getByTestId("status-badge")).toHaveTextContent(
       "Open for Part-time & Freelance"
     );
-    for (const paragraph of profileData.bio.en) {
-      expect(screen.getByText(paragraph)).toBeInTheDocument();
-    }
+    expect(screen.getByText(profileData.headline.en)).toBeInTheDocument();
+    expect(screen.getByText(profileData.bio.en[0])).toBeInTheDocument();
   });
 
   it("rotates hero role label every 2800ms", () => {
@@ -260,56 +246,61 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     expect(screen.queryByTestId("ats-resume-modal")).not.toBeInTheDocument();
   });
 
-  it("mounts the 3 unified 3D wireframe sculptures, handles click impulse, and syncs theme", () => {
-    expect(typeof OpticalVortexSculpture).toBe("function");
-    expect(typeof TrefoilKnotSculpture).toBe("function");
-    expect(typeof RubiksCubeSculpture).toBe("function");
+  it("validates exported Blender keycap GLB, removes legacy wireframe module, and drives tactile HeroKeycap3D interactions", () => {
+    const glbPath = path.join(process.cwd(), "public/models/mullo-keycap.glb");
+    expect(fs.existsSync(glbPath)).toBe(true);
+    const glbBytes = fs.readFileSync(glbPath);
+    expect(glbBytes.subarray(0, 4).toString("utf8")).toBe("glTF");
+    expect(glbBytes.length).toBeLessThan(150 * 1024);
+
+    expect(
+      fs.existsSync(
+        path.join(process.cwd(), "src/components", ["Wireframe", "Sculptures3D.tsx"].join(""))
+      )
+    ).toBe(false);
 
     vi.useFakeTimers();
     render(<HomePage />);
 
-    expect(
-      screen.queryByTestId("meridian-globe-bg")
-    ).not.toBeInTheDocument();
-    expect(screen.getByTestId("sculpture-trefoil-knot")).toHaveAttribute(
-      "data-loop-mode",
-      "rope-flow"
-    );
-    expect(screen.getByTestId("sculpture-rubiks-cube")).toHaveAttribute(
-      "data-slice-mode",
-      "all-9-random"
-    );
-    expect(screen.getByTestId("sculpture-rubiks-cube")).toHaveAttribute(
-      "data-loop-mode",
-      "seamless-3d"
+    const stage = screen.getByTestId("card-3d-canvas");
+    expect(stage).toHaveAttribute("data-theme-mode", "light");
+    expect(stage).toHaveAttribute("data-pressed", "false");
+    expect(screen.getByTestId("keycap-hint")).toHaveTextContent(
+      "Klik atau tekan"
     );
 
-    const vortexTrigger = screen.getByTestId("vortex-sculpture-trigger");
-    const faceTrigger = screen.getByTestId("neural-face-trigger");
-    expect(vortexTrigger).toContainElement(faceTrigger);
-    const canvas = faceTrigger.querySelector('[data-testid="r3f-canvas-mock"]');
-    expect(canvas).toBeInTheDocument();
-    expect(canvas?.querySelectorAll("[data-testid]").length).toBe(0);
-
-    fireEvent.click(vortexTrigger);
-    expect(vortexTrigger).toHaveAttribute("data-surprised", "true");
-    expect(faceTrigger).toHaveAttribute("data-surprised", "true");
-
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-    expect(vortexTrigger).toHaveAttribute("data-surprised", "false");
-    expect(faceTrigger).toHaveAttribute("data-surprised", "false");
-
-    expect(screen.getByTestId("card-3d-canvas")).toHaveAttribute(
-      "data-theme-mode",
-      "light"
-    );
     fireEvent.click(screen.getByTestId("btn-theme-toggle"));
-    expect(screen.getByTestId("card-3d-canvas")).toHaveAttribute(
-      "data-theme-mode",
-      "dark"
+    expect(stage).toHaveAttribute("data-theme-mode", "dark");
+
+    fireEvent.click(screen.getByTestId("btn-lang-toggle"));
+    expect(screen.getByTestId("keycap-hint")).toHaveTextContent(
+      "Click or press"
     );
+
+    fireEvent.click(stage);
+    expect(stage).toHaveAttribute("data-pressed", "true");
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(stage).toHaveAttribute("data-pressed", "false");
+
+    fireEvent.keyDown(window, { key: "m" });
+    expect(stage).toHaveAttribute("data-pressed", "true");
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(stage).toHaveAttribute("data-pressed", "false");
+
+    fireEvent.keyDown(window, { key: "M" });
+    expect(stage).toHaveAttribute("data-pressed", "true");
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(stage).toHaveAttribute("data-pressed", "false");
+
+    const nameInput = screen.getByTestId("input-client-name");
+    fireEvent.keyDown(nameInput, { key: "m" });
+    expect(stage).toHaveAttribute("data-pressed", "false");
   });
 
   it("verifies metadata, active asset paths, removed orphan assets, and GitHub Pages workflow", () => {

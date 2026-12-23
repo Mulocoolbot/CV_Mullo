@@ -12,14 +12,14 @@ vi.mock("@react-three/fiber", () => ({
 }));
 
 vi.mock("@react-three/drei", () => ({
-  Float: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  OrbitControls: () => null,
-  RoundedBox: ({ children }: { children?: React.ReactNode }) => (
+  ContactShadows: () => null,
+  Environment: ({ children }: { children?: React.ReactNode }) => (
     <div>{children}</div>
   ),
-  Text: ({ children }: { children: React.ReactNode }) => (
-    <span>{children}</span>
-  ),
+  Lightformer: () => null,
+  useGLTF: Object.assign(() => ({ scene: null, nodes: {} }), {
+    preload: vi.fn(),
+  }),
 }));
 
 const LOGO_PROJECT_CASES = [

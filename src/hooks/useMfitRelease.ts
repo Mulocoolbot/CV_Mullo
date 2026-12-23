@@ -33,10 +33,13 @@ interface CachedReleaseRecord {
 }
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
+const FAILURE_COOLDOWN_MS = 5 * 60 * 1000;
 const inFlightRequests = new Map<string, Promise<ParsedReleaseData | null>>();
+const failedEndpoints = new Map<string, number>();
 
 export function resetReleaseRequestCache(): void {
   inFlightRequests.clear();
+  failedEndpoints.clear();
 }
 
 export function formatAssetSizeMb(sizeBytes?: number): string | null {
@@ -164,6 +167,11 @@ function clearCachedRelease(cacheKey: string): void {
 async function fetchAndCacheRelease(
   config: ProjectDownloadConfig
 ): Promise<ParsedReleaseData | null> {
+  const failedAt = failedEndpoints.get(config.apiEndpoint);
+  if (failedAt !== undefined && Date.now() - failedAt < FAILURE_COOLDOWN_MS) {
+    return null;
+  }
+
   const existing = inFlightRequests.get(config.apiEndpoint);
   if (existing) return existing;
 
@@ -172,12 +180,21 @@ async function fetchAndCacheRelease(
       const response = await fetch(config.apiEndpoint, {
         headers: { Accept: "application/vnd.github+json" },
       });
-      if (!response.ok) return null;
+      if (!response.ok) {
+        failedEndpoints.set(config.apiEndpoint, Date.now());
+        return null;
+      }
       const json: unknown = await response.json();
       const parsed = parseGithubReleasePayload(json, config);
-      if (parsed) writeCachedRelease(config.cacheKey, parsed);
+      if (parsed) {
+        failedEndpoints.delete(config.apiEndpoint);
+        writeCachedRelease(config.cacheKey, parsed);
+      } else {
+        failedEndpoints.set(config.apiEndpoint, Date.now());
+      }
       return parsed;
     } catch {
+      failedEndpoints.set(config.apiEndpoint, Date.now());
       return null;
     } finally {
       inFlightRequests.delete(config.apiEndpoint);
@@ -248,6 +265,7 @@ export function useMfitRelease(
     if (!config) return;
     clearCachedRelease(config.cacheKey);
     inFlightRequests.delete(config.apiEndpoint);
+    failedEndpoints.delete(config.apiEndpoint);
     setStatus("loading");
     void fetchAndCacheRelease(config).then((fetched) => {
       if (fetched) {

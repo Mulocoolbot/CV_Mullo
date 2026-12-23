@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { Building2, Calendar, CheckCircle2 } from "lucide-react";
-import { RubiksCubeSculpture } from "@/components/WireframeSculptures3D";
 import {
   skillCategories,
   skillsData,
@@ -70,10 +69,6 @@ export function ExperienceSection() {
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
               {lang === "id" ? "Keahlian" : "Skills"}
             </h2>
-
-            <div className={`h-28 md:h-44 border mb-5 overflow-hidden ${gridBorder}`}>
-              <RubiksCubeSculpture className="w-full h-full" />
-            </div>
 
             <div
               role="group"

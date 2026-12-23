@@ -34,7 +34,7 @@ export function ProjectCardDownloadButton({
       download={release.primaryAsset.fileName}
       rel="noopener noreferrer"
       data-testid={`btn-download-${projectId}`}
-      className="inline-flex min-h-[44px] sm:min-h-[38px] w-full min-w-0 items-center justify-between gap-1.5 border border-[#2563EB] bg-[#2563EB] px-2.5 py-2 text-xs font-semibold text-white transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:bg-[#1D4ED8] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+      className="inline-flex min-h-[44px] sm:min-h-[40px] w-full min-w-0 items-center justify-between gap-1.5 rounded-lg border border-[#2563EB] bg-[#2563EB] px-3 py-2 text-xs font-medium text-white transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:bg-[#1D4ED8] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
     >
       <span className="inline-flex min-w-0 items-center gap-1.5">
         <Download aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
@@ -45,7 +45,7 @@ export function ProjectCardDownloadButton({
 
       <span
         data-testid={`badge-version-${projectId}`}
-        className={`shrink-0 border border-white/20 bg-black/25 px-1.5 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums ${
+        className={`shrink-0 rounded border border-white/20 bg-black/25 px-1.5 py-0.5 font-mono text-[11px] font-bold text-white tabular-nums ${
           release.status === "loading" ? "animate-pulse" : ""
         }`}
       >
@@ -71,18 +71,18 @@ export function ProjectModalDownloadSection({
   const release = useMfitRelease(config);
   const tokens = themeTokens[theme];
   const gridBorder =
-    theme === "dark" ? "border-[#232329]" : "border-[#E5E3DC]";
+    theme === "dark" ? "border-[#262825]" : "border-[#DFDDD5]";
   const accentText =
     theme === "dark" ? "text-[#60A5FA]" : "text-[#2563EB]";
   const secondaryButtonClass =
     theme === "dark"
-      ? "border-[#2E323D] bg-[#15181E] text-[#F4F3EF] hover:border-[#3B82F6]"
-      : "border-[#D5D2C8] bg-white text-[#121316] hover:border-[#2563EB]";
+      ? "border-[#262825] bg-[#1E211E] text-[#F4F3EF] hover:border-[#60A5FA]"
+      : "border-[#DFDDD5] bg-white text-[#121311] hover:border-[#2563EB]";
 
   return (
     <div
       data-testid={`modal-download-section-${projectId}`}
-      className={`space-y-3 border p-4 ${tokens.bgPrimary} ${gridBorder}`}
+      className={`space-y-3 rounded-xl border p-4 ${tokens.bgPrimary} ${gridBorder}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -95,7 +95,7 @@ export function ProjectModalDownloadSection({
           </h4>
           <span
             data-testid={`modal-release-version-${projectId}`}
-            className={`border px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${gridBorder} ${
+            className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${gridBorder} ${
               release.status === "loading" ? "animate-pulse" : ""
             }`}
           >
@@ -135,7 +135,7 @@ export function ProjectModalDownloadSection({
                 type="button"
                 data-testid={`btn-retry-release-${projectId}`}
                 onClick={release.retry}
-                className={`inline-flex items-center gap-1 border px-2 py-1 font-mono text-[11px] font-semibold transition-colors hover:border-[#2563EB] ${gridBorder}`}
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[11px] font-semibold transition-colors hover:border-[#2563EB] ${gridBorder}`}
               >
                 <RefreshCw aria-hidden="true" className="h-3 w-3" />
                 <span>{lang === "id" ? "Coba Lagi" : "Retry"}</span>
@@ -146,7 +146,7 @@ export function ProjectModalDownloadSection({
       </div>
 
       {release.assets.length === 0 ? (
-        <div className={`flex flex-wrap items-center justify-between gap-2 border p-3 text-xs ${gridBorder}`}>
+        <div className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-xs ${gridBorder}`}>
           <span className={tokens.textMuted}>
             {lang === "id"
               ? "Paket installer belum tersedia untuk rilis ini."
@@ -155,7 +155,7 @@ export function ProjectModalDownloadSection({
           <button
             type="button"
             onClick={release.retry}
-            className={`inline-flex items-center gap-1 border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors hover:border-[#2563EB] ${gridBorder}`}
+            className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors hover:border-[#2563EB] ${gridBorder}`}
           >
             <RefreshCw aria-hidden="true" className="h-3 w-3" />
             <span>{lang === "id" ? "Coba Lagi" : "Retry"}</span>
@@ -170,7 +170,7 @@ export function ProjectModalDownloadSection({
             return (
               <div
                 key={asset.platform}
-                className={`flex flex-col justify-between gap-3 border p-4 ${gridBorder}`}
+                className={`flex flex-col justify-between gap-3 rounded-lg border p-4 ${gridBorder}`}
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -197,7 +197,7 @@ export function ProjectModalDownloadSection({
                   download={asset.fileName}
                   rel="noopener noreferrer"
                   data-testid={`modal-btn-download-${projectId}-${asset.platform}`}
-                  className={`inline-flex min-h-[44px] items-center justify-between gap-2 border px-3.5 py-2.5 text-xs font-semibold transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                  className={`inline-flex min-h-[44px] items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-xs font-semibold transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                     isPrimary
                       ? "border-[#2563EB] bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
                       : secondaryButtonClass

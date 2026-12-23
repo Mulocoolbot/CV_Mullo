@@ -1,27 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
-import {
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Code2,
-  ExternalLink,
-  Globe,
-  Maximize2,
-  X,
-} from "lucide-react";
-import {
-  ProjectCardDownloadButton,
-  ProjectModalDownloadSection,
-} from "@/components/ProjectDownloadControls";
+import { useMemo, useState, type MouseEvent } from "react";
+import { ArrowUpRight, Code2, Globe } from "lucide-react";
+import { ProjectCaseStudyModal } from "@/components/ProjectCaseStudyModal";
+import { ProjectCardDownloadButton } from "@/components/ProjectDownloadControls";
 import { ProjectCardThumbnail } from "@/components/ProjectCardThumbnail";
-import { useScrollLock } from "@/components/SmoothScrollProvider";
-import { TrefoilKnotSculpture } from "@/components/WireframeSculptures3D";
 import { projectCategories, projectsData } from "@/data/projects";
 import { themeTokens, usePreferences } from "@/hooks/usePreferences";
 import type { ProjectCategory, ProjectItem } from "@/types/cv";
-import { getAssetPath } from "@/utils/assetPath";
 
 export function PortfolioSection() {
   const { lang, theme } = usePreferences();
@@ -30,55 +16,22 @@ export function PortfolioSection() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
-  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [tiltedCard, setTiltedCard] = useState<{
     id: string;
     rotateX: number;
     rotateY: number;
   } | null>(null);
-  useScrollLock(Boolean(selectedProject));
 
   const gridBorder =
-    theme === "dark" ? "border-[#232329]" : "border-[#E5E3DC]";
-  const studioFrame =
+    theme === "dark" ? "border-[#262825]" : "border-[#DFDDD5]";
+  const cardSurface =
     theme === "dark"
-      ? "border-[#232329] bg-[#0A0A0C]/90 backdrop-blur-sm"
-      : "border-[#E5E3DC] bg-[#F7F6F2]/90 backdrop-blur-sm";
-
-  useEffect(() => {
-    if (!selectedProject) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight" && selectedProject.screenshots.length > 0) {
-        setActiveSlideIndex(
-          (prev) => (prev + 1) % selectedProject.screenshots.length
-        );
-      } else if (
-        event.key === "ArrowLeft" &&
-        selectedProject.screenshots.length > 0
-      ) {
-        setActiveSlideIndex(
-          (prev) =>
-            (prev - 1 + selectedProject.screenshots.length) %
-            selectedProject.screenshots.length
-        );
-      } else if (event.key === "Escape") {
-        if (isLightboxOpen) {
-          setIsLightboxOpen(false);
-        } else {
-          setSelectedProject(null);
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [selectedProject, isLightboxOpen]);
+      ? "border-[#262825] bg-[#161816] hover:border-[#3A3D38]"
+      : "border-[#DFDDD5] bg-[#FFFFFF] hover:border-[#121311]/25 shadow-[0_1px_2px_rgba(0,0,0,0.03)]";
+  const tagSurface =
+    theme === "dark"
+      ? "bg-[#1E211E] text-[#9A9C95]"
+      : "bg-[#EAE8E1]/70 text-[#5C5E58]";
 
   const handleCardMouseMove = (
     event: MouseEvent<HTMLElement>,
@@ -94,32 +47,10 @@ export function PortfolioSection() {
     }
     const relX = (event.clientX - rect.left) / rect.width - 0.5;
     const relY = (event.clientY - rect.top) / rect.height - 0.5;
-    const clampAngle = (value: number) => Math.max(-5, Math.min(5, value));
-    const rotateX = clampAngle(Number((-relY * 10).toFixed(2)));
-    const rotateY = clampAngle(Number((relX * 10).toFixed(2)));
+    const clampAngle = (value: number) => Math.max(-3.5, Math.min(3.5, value));
+    const rotateX = clampAngle(Number((-relY * 7).toFixed(2)));
+    const rotateY = clampAngle(Number((relX * 7).toFixed(2)));
     setTiltedCard({ id: projectId, rotateX, rotateY });
-  };
-
-  const handleSelectProject = (project: ProjectItem | null) => {
-    setSelectedProject(project);
-    setActiveSlideIndex(0);
-    setIsLightboxOpen(false);
-  };
-
-  const handlePrevSlide = () => {
-    if (!selectedProject || selectedProject.screenshots.length === 0) {
-      return;
-    }
-    const total = selectedProject.screenshots.length;
-    setActiveSlideIndex((prev) => (prev - 1 + total) % total);
-  };
-
-  const handleNextSlide = () => {
-    if (!selectedProject || selectedProject.screenshots.length === 0) {
-      return;
-    }
-    const total = selectedProject.screenshots.length;
-    setActiveSlideIndex((prev) => (prev + 1) % total);
   };
 
   const filteredProjects = useMemo(() => {
@@ -143,23 +74,29 @@ export function PortfolioSection() {
     <section
       id="portfolio-section"
       data-testid="portfolio-section"
-      className="scroll-mt-20 w-full max-w-7xl mx-auto px-4 sm:px-8 py-8 md:py-10 overflow-hidden"
+      className="scroll-mt-20 w-full max-w-7xl mx-auto px-5 sm:px-8 pb-16 md:pb-24 overflow-x-clip"
     >
       <span id="projects" className="block scroll-mt-24" aria-hidden="true" />
-      <div className={`grid lg:grid-cols-12 border mb-6 items-center w-full ${studioFrame}`}>
-        <div
-          className={`lg:col-span-8 min-w-0 max-w-full overflow-hidden p-4 sm:p-6 border-b lg:border-b-0 lg:border-r space-y-4 ${gridBorder}`}
-        >
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {lang === "id" ? "Portofolio" : "Portfolio"}
-          </h2>
+
+      <div className={`border-t pt-14 md:pt-20 pb-10 space-y-8 ${gridBorder}`}>
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-3">
+            <p
+              className={`font-mono text-xs uppercase tracking-[0.14em] ${tokens.textMuted}`}
+            >
+              {lang === "id" ? "01 / KARYA PILIHAN" : "01 / SELECTED WORK"}
+            </p>
+            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+              {lang === "id" ? "Portofolio" : "Selected Projects"}
+            </h2>
+          </div>
 
           <div
             role="group"
             aria-label={
               lang === "id" ? "Filter kategori proyek" : "Project category filter"
             }
-            className="flex flex-wrap gap-1.5 w-full max-w-full items-center"
+            className="flex flex-wrap gap-2 items-center"
           >
             {projectCategories.map((cat) => {
               const isActive = activeCategory === cat.id;
@@ -172,16 +109,16 @@ export function PortfolioSection() {
                   data-testid={`filter-tab-${cat.id}`}
                   aria-pressed={isActive}
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
                     isActive
-                      ? "bg-[#2563EB] text-white border-[#2563EB]"
-                      : `${gridBorder} ${tokens.textMuted} hover:border-[#2563EB]`
+                      ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
+                      : `border ${gridBorder} ${tokens.textMuted} hover:border-[#121311]/40 dark:hover:border-[#F4F3EF]/40`
                   }`}
                 >
                   <span>{cat.label[lang]}</span>
                   <span
-                    className={`px-1.5 py-0.5 font-mono text-[11px] ${
-                      isActive ? "bg-white/20 text-white" : "bg-zinc-500/15"
+                    className={`font-mono text-[11px] tabular-nums ${
+                      isActive ? "opacity-75" : "opacity-60"
                     }`}
                   >
                     {count}
@@ -191,14 +128,11 @@ export function PortfolioSection() {
             })}
           </div>
         </div>
-
-        <div className="lg:col-span-4 min-w-0 max-w-full overflow-hidden h-28 md:h-44 relative flex items-center justify-center">
-          <TrefoilKnotSculpture className="w-full h-full" />
-        </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 w-full">
-        {filteredProjects.map((project) => {
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 w-full">
+        {filteredProjects.map((project, idx) => {
+          const isFeaturedLead = idx === 0 && filteredProjects.length % 2 === 1;
           const isTilted = tiltedCard?.id === project.id;
           const rotateX = isTilted ? tiltedCard.rotateX : 0;
           const rotateY = isTilted ? tiltedCard.rotateY : 0;
@@ -207,10 +141,11 @@ export function PortfolioSection() {
           const hasSecondaryAction = hasDownloadAction || hasDemoAction;
           const actionCount = hasSecondaryAction ? 2 : 1;
           const actionGridClass = hasDownloadAction
-            ? "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2"
+            ? "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2.5"
             : hasDemoAction
-              ? "grid grid-cols-2 gap-2"
+              ? "grid grid-cols-2 gap-2.5"
               : "grid grid-cols-1";
+          const displayIndex = String(idx + 1).padStart(2, "0");
 
           return (
             <article
@@ -220,9 +155,11 @@ export function PortfolioSection() {
               onMouseMove={(event) => handleCardMouseMove(event, project.id)}
               onMouseLeave={() => setTiltedCard(null)}
               style={{
-                transform: `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
+                transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
               }}
-              className={`group flex h-full flex-col min-w-0 max-w-full overflow-hidden border transition-all duration-200 ease-out ${studioFrame}`}
+              className={`group flex h-full flex-col min-w-0 max-w-full overflow-hidden rounded-2xl border transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 ${cardSurface} ${
+                isFeaturedLead ? "md:col-span-2" : ""
+              }`}
             >
               <ProjectCardThumbnail
                 projectId={project.id}
@@ -233,25 +170,45 @@ export function PortfolioSection() {
                 screenshotCount={project.screenshots.length}
                 lang={lang}
                 theme={theme}
+                featured={isFeaturedLead}
               />
 
-              <div className="flex flex-1 flex-col gap-4 p-4 min-w-0">
-                <div className="space-y-2 min-w-0">
-                  <h3 className="text-base font-bold tracking-tight break-words">
+              <div className="flex flex-1 flex-col gap-5 p-5 sm:p-6 min-w-0">
+                <div className="space-y-3 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${tokens.textMuted}`}
+                    >
+                      {`${displayIndex} · ${project.categoryLabel[lang]}`}
+                    </span>
+                    <span
+                      className={`font-mono text-[11px] ${tokens.textMuted}`}
+                    >
+                      {project.releaseStatus[lang]}
+                    </span>
+                  </div>
+
+                  <h3
+                    className={`font-semibold tracking-[-0.02em] break-words ${
+                      isFeaturedLead ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"
+                    }`}
+                  >
                     {getProjectTitle(project)}
                   </h3>
 
                   <p
-                    className={`line-clamp-2 text-xs leading-relaxed break-words ${tokens.textMuted}`}
+                    className={`text-sm leading-relaxed break-words ${tokens.textMuted} ${
+                      isFeaturedLead ? "max-w-[70ch]" : "line-clamp-2"
+                    }`}
                   >
                     {project.shortSummary[lang]}
                   </p>
 
                   <ul role="list" className="flex flex-wrap gap-1.5 pt-1">
-                    {project.techStack.slice(0, 4).map((tech) => (
+                    {project.techStack.slice(0, isFeaturedLead ? 6 : 4).map((tech) => (
                       <li
                         key={tech}
-                        className={`border px-2 py-0.5 font-mono text-[11px] ${gridBorder}`}
+                        className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium ${tagSurface}`}
                       >
                         {tech}
                       </li>
@@ -262,13 +219,13 @@ export function PortfolioSection() {
                 <div
                   data-testid={`project-actions-${project.id}`}
                   data-action-count={actionCount}
-                  className={`mt-auto ${actionGridClass} items-stretch border-t pt-3.5 ${gridBorder}`}
+                  className={`mt-auto ${actionGridClass} items-stretch border-t pt-4 ${gridBorder}`}
                 >
                   <button
                     type="button"
                     data-testid={`btn-case-study-${project.id}`}
-                    onClick={() => handleSelectProject(project)}
-                    className={`inline-flex min-h-[44px] sm:min-h-[38px] w-full min-w-0 items-center justify-center gap-1.5 border px-3 py-2 text-xs font-semibold transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:border-[#2563EB] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${gridBorder} ${tokens.secondaryText}`}
+                    onClick={() => setSelectedProject(project)}
+                    className={`inline-flex min-h-[44px] sm:min-h-[40px] w-full min-w-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:border-[#2563EB] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${gridBorder} ${tokens.secondaryText}`}
                   >
                     <Code2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                     <span>{lang === "id" ? "Detail" : "Details"}</span>
@@ -288,11 +245,11 @@ export function PortfolioSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       data-testid={`link-demo-${project.id}`}
-                      className={`inline-flex min-h-[44px] sm:min-h-[38px] w-full min-w-0 items-center justify-center gap-1.5 px-3 py-2 font-mono text-xs font-bold transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${tokens.tertiaryBg}`}
+                      className={`inline-flex min-h-[44px] sm:min-h-[40px] w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-xs font-semibold transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${tokens.tertiaryBg}`}
                     >
-                      <Globe aria-hidden="true" className="h-3 w-3 shrink-0" />
+                      <Globe aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                       <span className="truncate">Live Demo</span>
-                      <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
+                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                     </a>
                   )}
                 </div>
@@ -302,352 +259,13 @@ export function PortfolioSection() {
         })}
       </div>
 
-      {selectedProject && (
-        <div
-          data-testid="case-study-modal"
-          data-lenis-prevent
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="case-study-modal-title"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-2 backdrop-blur-sm sm:p-6"
-        >
-          <div
-            data-lenis-prevent
-            className={`max-h-[90vh] w-full max-w-3xl overflow-y-auto border p-5 sm:p-8 ${studioFrame} ${tokens.textPrimary}`}
-          >
-            <div
-              className={`flex items-start justify-between gap-4 border-b pb-5 ${gridBorder}`}
-            >
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`border px-3 py-0.5 font-mono text-xs font-semibold ${gridBorder} ${tokens.secondaryText}`}
-                  >
-                    {selectedProject.categoryLabel[lang]}
-                  </span>
-                  <span
-                    className={`border px-3 py-0.5 font-mono text-xs ${gridBorder} ${tokens.textMuted}`}
-                  >
-                    {selectedProject.releaseStatus[lang]}
-                  </span>
-                </div>
-
-                <h3
-                  id="case-study-modal-title"
-                  className="text-2xl font-bold tracking-tight sm:text-3xl"
-                >
-                  {getProjectTitle(selectedProject)}
-                </h3>
-
-                <p className={`font-mono text-xs font-semibold ${tokens.secondaryText}`}>
-                  {selectedProject.role[lang]}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                data-testid="btn-close-modal"
-                aria-label={lang === "id" ? "Tutup modal" : "Close modal"}
-                onClick={() => handleSelectProject(null)}
-                className={`border p-2 transition-colors hover:border-[#2563EB] ${gridBorder}`}
-              >
-                <X aria-hidden="true" className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-6 space-y-6">
-              {selectedProject.screenshots.length > 0 && (
-                <div
-                  data-testid="modal-screenshot-gallery"
-                  className={`space-y-3 border p-4 ${tokens.bgPrimary} ${gridBorder}`}
-                >
-                  <div className={`relative overflow-hidden border bg-[#0D0F12] ${gridBorder}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={getAssetPath(
-                        selectedProject.screenshots[activeSlideIndex]
-                      )}
-                      alt={
-                        selectedProject.screenshotCaptions[lang][activeSlideIndex] ??
-                        getProjectTitle(selectedProject)
-                      }
-                      data-testid="modal-active-screenshot"
-                      className="h-64 w-full object-contain sm:h-80"
-                    />
-
-                    <button
-                      type="button"
-                      data-testid="btn-prev-screen"
-                      aria-label={
-                        lang === "id" ? "Layar sebelumnya" : "Previous screen"
-                      }
-                      onClick={handlePrevSlide}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 border border-white/20 bg-[#0D0F12]/80 p-2 text-white backdrop-blur-sm transition-colors hover:bg-[#0D0F12]"
-                    >
-                      <ChevronLeft aria-hidden="true" className="h-4 w-4" />
-                    </button>
-
-                    <button
-                      type="button"
-                      data-testid="btn-next-screen"
-                      aria-label={lang === "id" ? "Layar berikutnya" : "Next screen"}
-                      onClick={handleNextSlide}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 border border-white/20 bg-[#0D0F12]/80 p-2 text-white backdrop-blur-sm transition-colors hover:bg-[#0D0F12]"
-                    >
-                      <ChevronRight aria-hidden="true" className="h-4 w-4" />
-                    </button>
-
-                    <button
-                      type="button"
-                      data-testid="btn-open-lightbox"
-                      aria-label={
-                        lang === "id" ? "Perbesar layar penuh" : "Open fullscreen"
-                      }
-                      onClick={() => setIsLightboxOpen(true)}
-                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 border border-white/20 bg-[#0D0F12]/80 px-2.5 py-1.5 font-mono text-xs text-white backdrop-blur-sm transition-colors hover:bg-[#0D0F12]"
-                    >
-                      <Maximize2 aria-hidden="true" className="h-3.5 w-3.5" />
-                      <span>
-                        {`${activeSlideIndex + 1} / ${
-                          selectedProject.screenshots.length
-                        }`}
-                      </span>
-                    </button>
-                  </div>
-
-                  <p
-                    data-testid="modal-active-caption"
-                    className={`text-center text-xs font-medium sm:text-sm ${tokens.textMuted}`}
-                  >
-                    {selectedProject.screenshotCaptions[lang][activeSlideIndex]}
-                  </p>
-
-                  <div className="flex gap-2 overflow-x-auto pb-1">
-                    {selectedProject.screenshots.map((shot, idx) => {
-                      const isCurrent = idx === activeSlideIndex;
-                      return (
-                        <button
-                          key={shot}
-                          type="button"
-                          data-testid={`btn-thumb-${idx}`}
-                          aria-label={
-                            selectedProject.screenshotCaptions[lang][idx] ??
-                            `${getProjectTitle(selectedProject)} ${idx + 1}`
-                          }
-                          aria-pressed={isCurrent}
-                          onClick={() => setActiveSlideIndex(idx)}
-                          className={`relative h-14 w-24 shrink-0 overflow-hidden border transition-all ${
-                            isCurrent
-                              ? "border-[#2563EB] ring-2 ring-[#2563EB]/40"
-                              : `${gridBorder} opacity-65 hover:opacity-100`
-                          }`}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={getAssetPath(shot)}
-                            alt={
-                              selectedProject.screenshotCaptions[lang][idx] ??
-                              getProjectTitle(selectedProject)
-                            }
-                            className="h-full w-full object-cover object-top"
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className={`border p-4 ${gridBorder}`}>
-                  <h4
-                    className={`font-mono text-xs font-semibold uppercase tracking-wider ${tokens.secondaryText}`}
-                  >
-                    {lang === "id"
-                      ? "Latar Belakang & Studi Kasus"
-                      : "Problem & Case Study"}
-                  </h4>
-                  <p className="mt-2 text-sm leading-relaxed opacity-90">
-                    {selectedProject.caseStudyProblem[lang]}
-                  </p>
-                </div>
-
-                <div className={`border p-4 ${gridBorder}`}>
-                  <h4
-                    className={`font-mono text-xs font-semibold uppercase tracking-wider ${tokens.secondaryText}`}
-                  >
-                    {lang === "id"
-                      ? "Solusi Arsitektur & Peran Teknis"
-                      : "Technical Solution & Architecture"}
-                  </h4>
-                  <p className="mt-2 text-sm leading-relaxed opacity-90">
-                    {selectedProject.technicalSolution[lang]}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <h4
-                  className={`font-mono text-xs font-semibold uppercase tracking-wider ${tokens.secondaryText}`}
-                >
-                  {lang === "id" ? "Fitur Utama" : "Key Engineered Features"}
-                </h4>
-                <ul role="list" className="grid gap-2.5 sm:grid-cols-2">
-                  {selectedProject.keyFeatures[lang].map((feature, index) => {
-                    const separatorIndex = feature.indexOf(": ");
-                    const hasHeading = separatorIndex > 0;
-                    const heading = hasHeading
-                      ? feature.slice(0, separatorIndex)
-                      : "";
-                    const detail = hasHeading
-                      ? feature.slice(separatorIndex + 2)
-                      : feature;
-
-                    return (
-                      <li
-                        key={index}
-                        className={`flex items-start gap-2.5 border p-3 text-sm ${gridBorder}`}
-                      >
-                        <CheckCircle2
-                          aria-hidden="true"
-                          className={`mt-0.5 h-4 w-4 shrink-0 ${tokens.secondaryText}`}
-                        />
-                        <span>
-                          {hasHeading ? (
-                            <>
-                              <strong className="font-semibold">
-                                {heading}:
-                              </strong>{" "}
-                              {detail}
-                            </>
-                          ) : (
-                            feature
-                          )}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-
-              <div className="space-y-2.5">
-                <h4
-                  className={`font-mono text-xs font-semibold uppercase tracking-wider ${tokens.secondaryText}`}
-                >
-                  Tech Stack
-                </h4>
-                <ul role="list" className="flex flex-wrap gap-2">
-                  {selectedProject.techStack.map((tech) => (
-                    <li
-                      key={tech}
-                      className={`border px-3 py-1 font-mono text-xs font-semibold ${gridBorder} ${tokens.secondaryText}`}
-                    >
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {selectedProject.downloadConfig && (
-                <ProjectModalDownloadSection
-                  projectId={selectedProject.id}
-                  config={selectedProject.downloadConfig}
-                  lang={lang}
-                  theme={theme}
-                />
-              )}
-            </div>
-
-            <div
-              data-testid="modal-footer-actions"
-              className={`mt-8 flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center ${
-                selectedProject.liveDemoUrl
-                  ? "sm:justify-between"
-                  : "sm:justify-end"
-              } ${gridBorder}`}
-            >
-              {selectedProject.liveDemoUrl && (
-                <a
-                  href={selectedProject.liveDemoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid={`modal-link-demo-${selectedProject.id}`}
-                  className={`inline-flex min-h-[44px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center gap-2 px-4 py-2.5 font-mono text-xs font-bold transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${tokens.tertiaryBg}`}
-                >
-                  <Globe aria-hidden="true" className="h-4 w-4" />
-                  <span>Live Demo</span>
-                  <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                </a>
-              )}
-
-              <button
-                type="button"
-                onClick={() => handleSelectProject(null)}
-                className={`inline-flex min-h-[44px] sm:min-h-[40px] w-full sm:w-auto items-center justify-center border px-5 py-2.5 text-xs font-semibold transition-all duration-150 ease-out hover:border-[#2563EB] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${gridBorder}`}
-              >
-                {lang === "id" ? "Tutup" : "Close"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {selectedProject && isLightboxOpen && (
-        <div
-          data-testid="screenshot-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={
-            selectedProject.screenshotCaptions[lang][activeSlideIndex] ??
-            getProjectTitle(selectedProject)
-          }
-          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-md sm:p-8"
-        >
-          <button
-            type="button"
-            data-testid="btn-close-lightbox"
-            aria-label={lang === "id" ? "Tutup lightbox" : "Close lightbox"}
-            onClick={() => setIsLightboxOpen(false)}
-            className="absolute right-4 top-4 border border-white/25 bg-[#0D0F12]/80 p-2.5 text-white transition-colors hover:bg-[#0D0F12] sm:right-6 sm:top-6"
-          >
-            <X aria-hidden="true" className="h-5 w-5" />
-          </button>
-
-          <div className="relative flex w-full max-w-6xl items-center justify-center">
-            <button
-              type="button"
-              aria-label={lang === "id" ? "Layar sebelumnya" : "Previous screen"}
-              onClick={handlePrevSlide}
-              className="absolute left-2 z-10 border border-white/25 bg-[#0D0F12]/80 p-3 text-white transition-colors hover:bg-[#0D0F12] sm:left-4"
-            >
-              <ChevronLeft aria-hidden="true" className="h-6 w-6" />
-            </button>
-
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={getAssetPath(selectedProject.screenshots[activeSlideIndex])}
-              alt={
-                selectedProject.screenshotCaptions[lang][activeSlideIndex] ??
-                getProjectTitle(selectedProject)
-              }
-              className="max-h-[82vh] w-auto max-w-full object-contain"
-            />
-
-            <button
-              type="button"
-              aria-label={lang === "id" ? "Layar berikutnya" : "Next screen"}
-              onClick={handleNextSlide}
-              className="absolute right-2 z-10 border border-white/25 bg-[#0D0F12]/80 p-3 text-white transition-colors hover:bg-[#0D0F12] sm:right-4"
-            >
-              <ChevronRight aria-hidden="true" className="h-6 w-6" />
-            </button>
-          </div>
-
-          <p className="mt-4 max-w-3xl text-center text-sm font-medium text-zinc-200">
-            {selectedProject.screenshotCaptions[lang][activeSlideIndex]}
-          </p>
-        </div>
-      )}
+      <ProjectCaseStudyModal
+        key={selectedProject?.id ?? "closed"}
+        project={selectedProject}
+        lang={lang}
+        theme={theme}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   );
 }

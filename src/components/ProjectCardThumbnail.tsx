@@ -14,6 +14,7 @@ interface ProjectCardThumbnailProps {
   screenshotCount: number;
   lang: Language;
   theme: ThemeMode;
+  featured?: boolean;
 }
 
 function getLogoSurfaceClass(
@@ -26,7 +27,7 @@ function getLogoSurfaceClass(
   if (logoBg === "light") {
     return "bg-[#FFFFFF]";
   }
-  return theme === "dark" ? "bg-[#12141A]" : "bg-[#EFECE6]";
+  return theme === "dark" ? "bg-[#161816]" : "bg-[#EAE8E1]";
 }
 
 export function ProjectCardThumbnail({
@@ -38,6 +39,7 @@ export function ProjectCardThumbnail({
   screenshotCount,
   lang,
   theme,
+  featured = false,
 }: ProjectCardThumbnailProps) {
   const [failedLogoSrc, setFailedLogoSrc] = useState<string | null>(null);
   const [failedScreenshotSrc, setFailedScreenshotSrc] = useState<string | null>(
@@ -46,7 +48,7 @@ export function ProjectCardThumbnail({
 
   const tokens = themeTokens[theme];
   const gridBorder =
-    theme === "dark" ? "border-[#232329]" : "border-[#E5E3DC]";
+    theme === "dark" ? "border-[#262825]" : "border-[#DFDDD5]";
 
   const canRenderLogo = Boolean(logo) && failedLogoSrc !== logo;
   const canRenderScreenshot =
@@ -55,15 +57,19 @@ export function ProjectCardThumbnail({
   const containerBg = canRenderLogo
     ? getLogoSurfaceClass(logoBg, theme)
     : theme === "dark"
-      ? "bg-[#12141A]"
-      : "bg-[#EFECE6]";
+      ? "bg-[#161816]"
+      : "bg-[#EAE8E1]";
+
+  const heightClass = featured
+    ? "h-40 sm:h-52 md:h-60"
+    : "h-40 sm:h-48";
 
   return (
     <div
-      className={`relative h-40 w-full overflow-hidden border-b ${gridBorder} ${containerBg}`}
+      className={`relative ${heightClass} w-full overflow-hidden border-b ${gridBorder} ${containerBg}`}
     >
       {canRenderLogo && logo ? (
-        <div className="flex h-full w-full items-center justify-center p-4">
+        <div className="flex h-full w-full items-center justify-center p-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={getAssetPath(logo)}
@@ -72,7 +78,7 @@ export function ProjectCardThumbnail({
             data-thumb-mode="logo"
             data-logo-bg={logoBg}
             onError={() => setFailedLogoSrc(logo)}
-            className="h-full w-full max-h-[55%] max-w-[65%] select-none object-contain transition-transform duration-200 ease-out group-hover:scale-105"
+            className="h-full w-full max-h-[55%] max-w-[65%] select-none object-contain transition-transform duration-300 ease-out group-hover:scale-[1.04]"
           />
         </div>
       ) : canRenderScreenshot && fallbackScreenshot ? (
@@ -83,7 +89,7 @@ export function ProjectCardThumbnail({
           data-testid={`project-thumb-${projectId}`}
           data-thumb-mode="screenshot"
           onError={() => setFailedScreenshotSrc(fallbackScreenshot)}
-          className="h-40 w-full object-cover object-top transition-transform duration-200 ease-out group-hover:scale-[1.02]"
+          className="h-full w-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
         />
       ) : (
         <div
@@ -96,7 +102,7 @@ export function ProjectCardThumbnail({
 
       <span
         data-testid={`project-screen-count-${projectId}`}
-        className="absolute top-2.5 right-2.5 border border-white/15 bg-[#0A0A0C]/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-white"
+        className="absolute top-3 right-3 rounded-full border border-white/15 bg-[#10110F]/85 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#F4F3EF] backdrop-blur-sm"
       >
         {`${screenshotCount} ${lang === "id" ? "Layar" : "Screens"}`}
       </span>
