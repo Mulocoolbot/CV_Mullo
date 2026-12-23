@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { ArrowUpRight, Code2, Globe } from "lucide-react";
 import { ProjectCaseStudyModal } from "@/components/ProjectCaseStudyModal";
 import { ProjectCardDownloadButton } from "@/components/ProjectDownloadControls";
@@ -8,6 +8,8 @@ import { ProjectCardThumbnail } from "@/components/ProjectCardThumbnail";
 import { projectCategories, projectsData } from "@/data/projects";
 import { themeTokens, usePreferences } from "@/hooks/usePreferences";
 import type { ProjectCategory, ProjectItem } from "@/types/cv";
+
+export const OPEN_PROJECT_CASE_STUDY_EVENT = "cv:open-project-case-study";
 
 export function PortfolioSection() {
   const { lang, theme } = usePreferences();
@@ -21,6 +23,29 @@ export function PortfolioSection() {
     rotateX: number;
     rotateY: number;
   } | null>(null);
+
+  useEffect(() => {
+    const handleOpenProject = (event: Event) => {
+      const detail = (event as CustomEvent<{ projectId?: string }>).detail;
+      if (!detail?.projectId) {
+        return;
+      }
+      const matched = projectsData.find((item) => item.id === detail.projectId);
+      if (!matched) {
+        return;
+      }
+      setActiveCategory("all");
+      setSelectedProject(matched);
+    };
+
+    window.addEventListener(OPEN_PROJECT_CASE_STUDY_EVENT, handleOpenProject);
+    return () => {
+      window.removeEventListener(
+        OPEN_PROJECT_CASE_STUDY_EVENT,
+        handleOpenProject
+      );
+    };
+  }, []);
 
   const gridBorder =
     theme === "dark" ? "border-[#262825]" : "border-[#DFDDD5]";

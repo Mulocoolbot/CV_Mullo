@@ -115,30 +115,13 @@ export interface TimelineItem {
   tags: string[];
 }
 
-export interface PrimaryServicePackage {
-  id: "landing-page" | "web-app-si" | "mobile-android" | (string & {});
-  title: LocalizedText;
-  badge?: LocalizedText;
-  price: LocalizedText;
-  duration: LocalizedText;
-  audience: LocalizedText;
-  benefits: {
-    id: string[];
-    en: string[];
-  };
-  referenceProject: string;
-  techTags: string[];
-  featured: boolean;
-  whatsappMessage: LocalizedText;
-}
-
-export interface CustomConsultationBanner {
+export interface CapabilityItem {
+  number: "01" | "02" | "03" | "04" | "05";
   id: string;
   title: LocalizedText;
-  price: LocalizedText;
   description: LocalizedText;
-  referenceProject?: string;
-  whatsappMessage: LocalizedText;
+  tags: string[];
+  seenInProjectIds: string[];
 }
 
 export interface ContactConfig {

@@ -305,7 +305,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
     fireEvent.click(screen.getByTestId("btn-lang-toggle"));
     assertNoRepoLinksInPortfolio();
 
-    expect(screen.getByTestId("contact-card-github")).toHaveAttribute(
+    expect(screen.getByTestId("contact-github-link")).toHaveAttribute(
       "href",
       "https://github.com/Mulocoolbot"
     );

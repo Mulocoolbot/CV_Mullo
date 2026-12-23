@@ -1,10 +1,117 @@
 import type {
+  CapabilityItem,
   LocalizedText,
   SkillCategory,
   SkillItem,
   TimelineCategory,
   TimelineItem,
 } from "@/types/cv";
+
+export const capabilitiesData: CapabilityItem[] = [
+  {
+    number: "01",
+    id: "full-stack-web",
+    title: {
+      id: "Full-Stack Web Engineering",
+      en: "Full-Stack Web Engineering",
+    },
+    description: {
+      id: "Membangun aplikasi web dari skema database hingga antarmuka responsif dengan arsitektur tipe yang ketat, autentikasi aman, dan manajemen konten privat.",
+      en: "Shipping end-to-end web applications from database schema to responsive UI with strict type safety, secure auth, and private content management.",
+    },
+    tags: [
+      "Next.js",
+      "React 19",
+      "TypeScript",
+      "PostgreSQL",
+      "Drizzle ORM",
+      "Laravel",
+    ],
+    seenInProjectIds: ["hoax-news-detector", "our-story"],
+  },
+  {
+    number: "02",
+    id: "interactive-3d-graphics",
+    title: {
+      id: "Interactive 3D & Graphics",
+      en: "Interactive 3D & Graphics",
+    },
+    description: {
+      id: "Merancang ruang dan simulasi 3D real-time di browser dengan pipeline aset Blender terkompresi Draco, fisika WASM deterministik, pencahayaan PBR, serta audio spasial.",
+      en: "Engineering real-time 3D spaces and simulations in the browser with Draco-compressed Blender pipelines, deterministic WASM physics, PBR lighting, and spatial audio.",
+    },
+    tags: [
+      "Three.js",
+      "React Three Fiber",
+      "Rapier3D WASM",
+      "Blender LTS",
+      "GLB/Draco PBR",
+      "Spatial Audio",
+    ],
+    seenInProjectIds: ["our-story", "marble-gp", "3d-porto-web"],
+  },
+  {
+    number: "03",
+    id: "multiplatform-mobile",
+    title: {
+      id: "Multiplatform Mobile Apps",
+      en: "Multiplatform Mobile Apps",
+    },
+    description: {
+      id: "Mengembangkan aplikasi Android dan iOS offline-first dari satu basis kode bersama lengkap dengan persistensi lokal, timer latar belakang, serta integrasi fitur native.",
+      en: "Building offline-first Android and iOS apps from a shared codebase with local persistence, background timers, and native platform integrations.",
+    },
+    tags: [
+      "Kotlin Multiplatform",
+      "Compose Multiplatform",
+      "Room KMP",
+      "Material 3",
+      "Android & iOS",
+    ],
+    seenInProjectIds: ["mfit-gym-tracker"],
+  },
+  {
+    number: "04",
+    id: "practical-ai-wasm",
+    title: {
+      id: "Practical AI & Local WASM",
+      en: "Practical AI & Local WASM",
+    },
+    description: {
+      id: "Mengintegrasikan orkestrasi multi-model LLM, verifikasi bukti lintas sumber dengan reranking semantik, hingga inferensi bahasa dan sintesis suara lokal di browser.",
+      en: "Integrating multi-model LLM routing, cross-source evidence retrieval with semantic reranking, and zero-cost local browser inference and neural TTS.",
+    },
+    tags: [
+      "Groq Multi-Model LLM",
+      "Tavily & Jina Reranker",
+      "SmolLM2 WASM",
+      "Kokoro-82M TTS",
+      "Python",
+    ],
+    seenInProjectIds: ["hoax-news-detector", "marble-gp"],
+  },
+  {
+    number: "05",
+    id: "testing-cicd-architecture",
+    title: {
+      id: "Testing, CI/CD & Architecture",
+      en: "Testing, CI/CD & Architecture",
+    },
+    description: {
+      id: "Menjaga keandalan rilis lewat pengujian E2E dan unit otomatis, alur CI/CD terukur, serta pemisahan domain modular yang mudah dirawat lintas platform.",
+      en: "Keeping releases reliable through automated E2E and unit suites, reproducible CI/CD pipelines, and clean modular architecture across platforms.",
+    },
+    tags: [
+      "Playwright E2E",
+      "Vitest",
+      "GitHub Actions",
+      "Firebase",
+      "Vercel",
+      "Clean Architecture",
+    ],
+    seenInProjectIds: ["marble-gp", "our-story", "mfit-gym-tracker"],
+  },
+];
 
 export const skillCategories: { id: SkillCategory; label: LocalizedText }[] = [
   {

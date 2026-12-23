@@ -85,8 +85,48 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     );
   });
 
-  it("filters timeline milestones and skill matrix and translates roles to EN", () => {
+  it("renders numbered capabilities 01-05 with Seen in links, opens linked project case study, filters editorial timeline, and translates to EN", () => {
     render(<HomePage />);
+
+    const capabilitiesBlock = screen.getByTestId("capabilities-block");
+    expect(capabilitiesBlock).toHaveAttribute("id", "experience");
+    expect(capabilitiesBlock).toHaveTextContent("02 / KAPABILITAS");
+    expect(capabilitiesBlock).toHaveTextContent("Yang saya bangun");
+
+    for (const num of ["01", "02", "03", "04", "05"]) {
+      expect(screen.getByTestId(`capability-number-${num}`)).toHaveTextContent(
+        num
+      );
+    }
+
+    expect(
+      screen.getByTestId("capability-row-full-stack-web")
+    ).toHaveTextContent("Full-Stack Web Engineering");
+    expect(
+      screen.getByTestId("capability-row-interactive-3d-graphics")
+    ).toHaveTextContent("Interactive 3D & Graphics");
+    expect(
+      screen.getByTestId("capability-row-multiplatform-mobile")
+    ).toHaveTextContent("Multiplatform Mobile Apps");
+    expect(
+      screen.getByTestId("capability-row-practical-ai-wasm")
+    ).toHaveTextContent("Practical AI & Local WASM");
+    expect(
+      screen.getByTestId("capability-row-testing-cicd-architecture")
+    ).toHaveTextContent("Testing, CI/CD & Architecture");
+
+    expect(capabilitiesBlock).toHaveTextContent("Terlihat di:");
+
+    fireEvent.click(
+      screen.getByTestId(
+        "capability-project-link-multiplatform-mobile-mfit-gym-tracker"
+      )
+    );
+    const modal = screen.getByTestId("case-study-modal");
+    expect(modal).toBeVisible();
+    expect(modal).toHaveTextContent("MFit");
+    fireEvent.click(screen.getByTestId("btn-close-modal"));
+    expect(screen.queryByTestId("case-study-modal")).not.toBeInTheDocument();
 
     expect(
       screen.getByTestId("timeline-card-diskominfosta-bangka-tengah")
@@ -138,28 +178,11 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     expect(educationCard).toHaveTextContent("2023");
     expect(educationCard).toHaveTextContent("Sistem Informasi");
 
-    fireEvent.click(screen.getByTestId("skill-tab-frontend-mobile"));
-    expect(
-      screen.getByTestId("skill-card-3d-asset-motion-pipeline")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByTestId("skill-card-state-schema-architecture")
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId("skill-tab-ai-data"));
-    expect(screen.getByTestId("skill-card-python")).toBeInTheDocument();
-    expect(
-      screen.getByTestId("skill-card-data-engineering")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByTestId("skill-card-browser-wasm-ai-tts")
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByTestId("skill-card-php-laravel")
-    ).not.toBeInTheDocument();
-
     fireEvent.click(screen.getByTestId("timeline-tab-all"));
     fireEvent.click(screen.getByTestId("btn-lang-toggle"));
+    expect(capabilitiesBlock).toHaveTextContent("02 / CAPABILITIES");
+    expect(capabilitiesBlock).toHaveTextContent("What I build");
+    expect(capabilitiesBlock).toHaveTextContent("Seen in:");
     expect(
       screen.getByText("Head of External Campus Division")
     ).toBeInTheDocument();

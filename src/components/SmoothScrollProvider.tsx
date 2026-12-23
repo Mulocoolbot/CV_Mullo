@@ -55,7 +55,11 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const scrollTo = useCallback((target: string | HTMLElement) => {
     const lenis = lenisRef.current;
     if (lenis) {
-      lenis.scrollTo(target, { offset: -72 });
+      if (target === "#") {
+        lenis.scrollTo(0);
+      } else {
+        lenis.scrollTo(target, { offset: -72 });
+      }
       return;
     }
     const element =

@@ -227,7 +227,7 @@
   body:has(#ats-resume-sheet) [data-testid="hero-section"],
   body:has(#ats-resume-sheet) [data-testid="portfolio-section"],
   body:has(#ats-resume-sheet) [data-testid="experience-section"],
-  body:has(#ats-resume-sheet) [data-testid="services-contact-section"] {
+  body:has(#ats-resume-sheet) [data-testid="contact-footer-section"] {
     display: none !important;
   }
 

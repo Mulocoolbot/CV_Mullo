@@ -1,12 +1,11 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import Lenis from "lenis";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
 import { SmoothScrollProvider, useSmoothScroll } from "@/components/SmoothScrollProvider";
 import {
-  buildDirectWhatsAppUrl,
-  customBanner,
-  primaryPackages,
-  scopeNotes,
+  contactConfig,
+  openToOpportunities,
 } from "@/data/services";
 import { GMAIL_API_ENDPOINT } from "@/utils/gmailService";
 
@@ -53,7 +52,7 @@ function resetDesktopEnvironment() {
   });
 }
 
-describe("Services, Contact, Preferences & Responsive UI Suite", () => {
+describe("Contact Footer, Preferences & Responsive UI Suite", () => {
   beforeEach(() => {
     localStorage.clear();
     resetDesktopEnvironment();
@@ -63,147 +62,76 @@ describe("Services, Contact, Preferences & Responsive UI Suite", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders all 3 service tiers, updated references, custom banner, and scope notes across ID and EN", () => {
+  it("removes pricing package cards and renders editorial contact footer with open-to list, direct links, copy email, and back-to-top", async () => {
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      writable: true,
+      configurable: true,
+      value: { writeText: writeTextMock },
+    });
+    const lenisScrollSpy = vi
+      .spyOn(Lenis.prototype, "scrollTo")
+      .mockImplementation(() => {});
+
     render(<HomePage />);
 
-    const grid = screen.getByTestId("primary-packages-grid");
-    expect(grid).toHaveClass("grid-cols-1", "lg:grid-cols-3");
-    expect(primaryPackages).toHaveLength(3);
+    expect(screen.queryByTestId("services-catalog-block")).toBeNull();
+    expect(screen.queryByTestId("primary-packages-grid")).toBeNull();
+    expect(screen.queryByTestId("custom-consultation-banner")).toBeNull();
+    expect(document.body.textContent).not.toContain("Mulai Rp 500.000");
+    expect(document.body.textContent).not.toContain("Mulai Rp 1.500.000");
 
-    const middleCard = screen.getByTestId("service-card-web-app-si");
-    expect(middleCard).toHaveAttribute("data-featured", "true");
-    expect(middleCard).toHaveClass("border-2", "border-[#2563EB]");
-    expect(screen.getByTestId("service-badge-web-app-si")).toHaveTextContent(
-      "Paling Diminati"
-    );
-    expect(screen.getByTestId("service-card-landing-page")).toHaveAttribute(
-      "data-featured",
-      "false"
-    );
-    expect(screen.getByTestId("service-card-mobile-android")).toHaveAttribute(
-      "data-featured",
-      "false"
+    const footer = screen.getByTestId("contact-footer-section");
+    expect(footer).toHaveAttribute("id", "contact");
+    expect(footer.tagName).toBe("FOOTER");
+    expect(footer).toHaveTextContent("Mari berdiskusi");
+    expect(footer).toHaveTextContent(
+      "© 2026 Ahmad Mulia Saputra · Bandar Lampung, WIB"
     );
 
-    expect(screen.getByTestId("service-ref-landing-page")).toHaveTextContent(
-      "Ref: Our Story & 3D Interactive Web"
-    );
-    expect(screen.getByTestId("service-ref-web-app-si")).toHaveTextContent(
-      "Ref: Fact Check, Our Story & BEDULANG SuperApp"
-    );
-    expect(screen.getByTestId("service-ref-mobile-android")).toHaveTextContent(
-      "Ref: MFit"
-    );
-    expect(screen.getByTestId("custom-banner-ref")).toHaveTextContent(
-      "Ref: Marble GP & Fact Check"
-    );
-
-    const waPrefix = "https://wa.me/6282280113212?text=";
-    for (const pkg of primaryPackages) {
-      const card = screen.getByTestId(`service-card-${pkg.id}`);
-      expect(screen.getByTestId(`service-title-${pkg.id}`)).toHaveTextContent(
-        pkg.title.id
-      );
-      expect(screen.getByTestId(`service-price-${pkg.id}`)).toHaveTextContent(
-        pkg.price.id
-      );
-      expect(
-        screen.getByTestId(`service-duration-${pkg.id}`)
-      ).toHaveTextContent(pkg.duration.id);
-      expect(
-        screen.getByTestId(`service-audience-${pkg.id}`)
-      ).toHaveTextContent(pkg.audience.id);
-      for (const benefit of pkg.benefits.id) {
-        expect(card).toHaveTextContent(benefit);
-      }
-      const waButton = screen.getByTestId(`btn-whatsapp-service-${pkg.id}`);
-      expect(waButton).toHaveAttribute(
-        "href",
-        `${waPrefix}${encodeURIComponent(pkg.whatsappMessage.id)}`
-      );
-      expect(waButton).toHaveAttribute("target", "_blank");
-      expect(waButton).toHaveAttribute("rel", "noopener noreferrer");
+    const openToList = screen.getByTestId("open-to-list");
+    for (const item of openToOpportunities) {
+      expect(openToList).toHaveTextContent(item.id);
     }
 
-    expect(screen.getByTestId("custom-banner-title")).toHaveTextContent(
-      customBanner.title.id
-    );
-    expect(screen.getByTestId("custom-banner-price")).toHaveTextContent(
-      customBanner.price.id
-    );
-    expect(screen.getByTestId("custom-banner-description")).toHaveTextContent(
-      customBanner.description.id
-    );
-    expect(screen.getByTestId("btn-whatsapp-custom-banner")).toHaveAttribute(
+    expect(screen.getByTestId("contact-email-link")).toHaveAttribute(
       "href",
-      buildDirectWhatsAppUrl(customBanner.whatsappMessage.id)
+      `mailto:${contactConfig.email}`
     );
-    expect(screen.getByTestId("services-scope-footnote")).toHaveTextContent(
-      scopeNotes.id
+    expect(screen.getByTestId("contact-whatsapp-link").getAttribute("href")).toContain(
+      `https://wa.me/${contactConfig.whatsappApiNumber}`
     );
+    expect(screen.getByTestId("contact-github-link")).toHaveAttribute(
+      "href",
+      contactConfig.githubUrl
+    );
+    expect(screen.getByTestId("contact-instagram-link")).toHaveAttribute(
+      "href",
+      contactConfig.instagramUrl
+    );
+
+    const copyBtn = screen.getByTestId("btn-copy-email");
+    expect(copyBtn).toHaveTextContent("Salin email");
+    fireEvent.click(copyBtn);
+    await waitFor(() => {
+      expect(writeTextMock).toHaveBeenCalledWith(contactConfig.email);
+      expect(copyBtn).toHaveTextContent("Tersalin!");
+      expect(copyBtn).toHaveAttribute("data-copied", "true");
+    });
 
     fireEvent.click(screen.getByTestId("btn-lang-toggle"));
-    expect(screen.getByTestId("service-badge-web-app-si")).toHaveTextContent(
-      "Most Popular"
-    );
-    for (const pkg of primaryPackages) {
-      expect(screen.getByTestId(`service-title-${pkg.id}`)).toHaveTextContent(
-        pkg.title.en
-      );
-      expect(screen.getByTestId(`service-price-${pkg.id}`)).toHaveTextContent(
-        pkg.price.en
-      );
-      expect(
-        screen.getByTestId(`btn-whatsapp-service-${pkg.id}`)
-      ).toHaveAttribute(
-        "href",
-        `${waPrefix}${encodeURIComponent(pkg.whatsappMessage.en)}`
-      );
+    expect(footer).toHaveTextContent("Let's talk");
+    expect(copyBtn).toHaveTextContent("Copied!");
+    for (const item of openToOpportunities) {
+      expect(openToList).toHaveTextContent(item.en);
     }
-    expect(screen.getByTestId("custom-banner-title")).toHaveTextContent(
-      "Part-Time Collaboration & AI R&D"
-    );
-    expect(screen.getByTestId("btn-whatsapp-custom-banner")).toHaveAttribute(
-      "href",
-      buildDirectWhatsAppUrl(customBanner.whatsappMessage.en)
-    );
-    expect(screen.getByTestId("services-scope-footnote")).toHaveTextContent(
-      scopeNotes.en
-    );
+
+    fireEvent.click(screen.getByTestId("btn-back-to-top"));
+    expect(lenisScrollSpy).toHaveBeenCalledWith(0);
   });
 
-  it("handles service selection scroll, contact cards, WhatsApp/Gmail URLs, validation, and Gmail API dispatch", async () => {
+  it("validates contact form, builds WhatsApp/Gmail links, and dispatches Gmail API inquiry", async () => {
     render(<HomePage />);
-
-    const contactBlock = screen.getByTestId("contact-brief-block");
-    expect(contactBlock).toHaveAttribute("id", "contact");
-    const scrollIntoViewMock = vi.fn();
-    contactBlock.scrollIntoView = scrollIntoViewMock;
-
-    fireEvent.click(screen.getByTestId("btn-select-service-mobile-android"));
-    const selectEl = screen.getByTestId(
-      "select-service-type"
-    ) as HTMLSelectElement;
-    expect(selectEl.value).toBe("mobile-android");
-    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: "smooth" });
-
-    fireEvent.click(screen.getByTestId("btn-email-custom-banner"));
-    expect(selectEl.value).toBe(customBanner.id);
-
-    expect(screen.getByTestId("contact-card-whatsapp")).toHaveTextContent(
-      "082280113212"
-    );
-    expect(screen.getByTestId("contact-card-email")).toHaveTextContent(
-      "ahmadmuliasaputra1@gmail.com"
-    );
-    expect(screen.getByTestId("contact-card-instagram")).toHaveAttribute(
-      "href",
-      "https://www.instagram.com/mullo._s/"
-    );
-    expect(screen.getByTestId("contact-card-github")).toHaveAttribute(
-      "href",
-      "https://github.com/Mulocoolbot"
-    );
 
     fireEvent.click(screen.getByTestId("btn-send-gmail-api"));
     await waitFor(() => {

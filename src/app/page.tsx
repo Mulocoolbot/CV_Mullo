@@ -1,7 +1,7 @@
+import { ContactFooterSection } from "@/components/ContactFooterSection";
 import { ExperienceSection } from "@/components/ExperienceSection";
 import { HeroSection } from "@/components/HeroSection";
 import { PortfolioSection } from "@/components/PortfolioSection";
-import { ServicesAndContactSection } from "@/components/ServicesAndContactSection";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import { TopNavbar } from "@/components/TopNavbar";
 import { PreferencesProvider } from "@/hooks/usePreferences";
@@ -19,7 +19,7 @@ export default function HomePage() {
             <HeroSection />
             <PortfolioSection />
             <ExperienceSection />
-            <ServicesAndContactSection />
+            <ContactFooterSection />
           </main>
         </div>
       </SmoothScrollProvider>
