@@ -357,6 +357,7 @@ export function PortfolioSection() {
                   className={`space-y-3 border p-4 ${tokens.bgPrimary} ${gridBorder}`}
                 >
                   <div className={`relative overflow-hidden border bg-[#0D0F12] ${gridBorder}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={getAssetPath(
                         selectedProject.screenshots[activeSlideIndex]
@@ -436,6 +437,7 @@ export function PortfolioSection() {
                               : `${gridBorder} opacity-65 hover:opacity-100`
                           }`}
                         >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={getAssetPath(shot)}
                             alt={
@@ -616,6 +618,7 @@ export function PortfolioSection() {
               <ChevronLeft aria-hidden="true" className="h-6 w-6" />
             </button>
 
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={getAssetPath(selectedProject.screenshots[activeSlideIndex])}
               alt={

@@ -62,6 +62,7 @@ export function HeroSection() {
           <div className="space-y-5 min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 min-w-0">
               {!imageError ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={getAssetPath(profileData.avatarUrl)}
                   alt={profileData.name}

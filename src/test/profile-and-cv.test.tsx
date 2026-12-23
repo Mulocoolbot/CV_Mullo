@@ -57,11 +57,11 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
 
     for (const label of [
       "TypeScript",
-      "Kotlin",
-      "Laravel",
-      "Python",
-      "Data Engineering",
-      "AI Development",
+      "Kotlin Multiplatform",
+      "Three.js / WebGL",
+      "PostgreSQL & Drizzle",
+      "Local WASM AI & Neural TTS",
+      "Blender PBR & 3D Pipeline",
       "Leadership",
       "Public Speaking",
     ]) {
@@ -81,7 +81,9 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     vi.useFakeTimers();
     render(<HomePage />);
 
-    expect(screen.getByTestId("active-role")).toHaveTextContent("Web Developer");
+    expect(screen.getByTestId("active-role")).toHaveTextContent(
+      "Full Stack Developer"
+    );
 
     act(() => {
       vi.advanceTimersByTime(2800);
@@ -94,7 +96,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
       vi.advanceTimersByTime(2800);
     });
     expect(screen.getByTestId("active-role")).toHaveTextContent(
-      "Full Stack Developer"
+      "3D Web & Interactive Engineer"
     );
   });
 
@@ -151,10 +153,21 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     expect(educationCard).toHaveTextContent("2023");
     expect(educationCard).toHaveTextContent("Sistem Informasi");
 
+    fireEvent.click(screen.getByTestId("skill-tab-frontend-mobile"));
+    expect(
+      screen.getByTestId("skill-card-3d-asset-motion-pipeline")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("skill-card-state-schema-architecture")
+    ).toBeInTheDocument();
+
     fireEvent.click(screen.getByTestId("skill-tab-ai-data"));
     expect(screen.getByTestId("skill-card-python")).toBeInTheDocument();
     expect(
       screen.getByTestId("skill-card-data-engineering")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("skill-card-browser-wasm-ai-tts")
     ).toBeInTheDocument();
     expect(
       screen.queryByTestId("skill-card-php-laravel")
@@ -170,7 +183,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens ATS resume modal with active projects and closes via button or Escape", () => {
+  it("opens dynamic ATS resume modal with avatar, bilingual education, grouped skills, and 5 active projects", () => {
     render(<HomePage />);
 
     fireEvent.click(screen.getByTestId("btn-download-cv"));
@@ -180,29 +193,69 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     expect(projectsData.map((p) => p.id)).toEqual([
       "mfit-gym-tracker",
       "hoax-news-detector",
+      "our-story",
+      "marble-gp",
       "3d-porto-web",
     ]);
     const sheet = screen.getByTestId("ats-resume-sheet");
     expect(sheet).toHaveAttribute("id", "ats-resume-sheet");
     expect(sheet).toHaveTextContent("ahmadmuliasaputra1@gmail.com");
     expect(sheet).toHaveTextContent("082280113212");
+    expect(sheet).toHaveTextContent("Bandar Lampung, Indonesia");
+    expect(sheet).toHaveTextContent("github.com/Mulocoolbot");
+    expect(sheet).toHaveTextContent("instagram.com/mullo._s");
+
+    const avatar = screen.getByTestId("ats-resume-avatar");
+    expect(avatar.getAttribute("src")).toContain("/images/profile-mullo.jpg");
+    expect(avatar).toHaveAttribute("alt", profileData.name);
+
+    expect(screen.getByTestId("ats-resume-roles")).toHaveTextContent(
+      "Full Stack Developer | Mobile Apps Developer | 3D Web & Interactive Engineer"
+    );
+
+    const educationId = screen.getByTestId("ats-resume-education");
+    expect(educationId).toHaveTextContent(
+      "S1 Teknik Informatika (Fokus RPL & Sistem Informasi)"
+    );
+    expect(educationId).toHaveTextContent("2023 - Sekarang");
+
+    const skillsSection = screen.getByTestId("ats-resume-skills");
+    expect(skillsSection).toHaveTextContent("Kotlin & Kotlin Multiplatform (KMP)");
+    expect(skillsSection).toHaveTextContent("Three.js, R3F & Rapier3D WASM");
+    expect(skillsSection).toHaveTextContent("Browser WASM AI & Neural TTS");
+    for (const soft of profileData.softSkills) {
+      expect(skillsSection).toHaveTextContent(soft);
+    }
 
     const projectsHeading = Array.from(sheet.querySelectorAll("h2")).find((el) =>
       el.textContent?.includes("Proyek Rekayasa Pilihan")
     );
     const renderedProjectTitles = Array.from(
-      projectsHeading?.parentElement?.querySelectorAll("div.space-y-2\\.5 > div > div > p.font-bold") ?? []
+      projectsHeading?.parentElement?.querySelectorAll(
+        "div.space-y-2\\.5 > div > div > p.font-bold"
+      ) ?? []
     ).map((el) => el.textContent);
     expect(renderedProjectTitles).toEqual([
       "MFit",
       "Fact Check — Pendeteksi Berita Hoaks",
+      "Our Story",
+      "Marble GP",
       "3D Interactive Web",
     ]);
+    expect(sheet).toHaveTextContent("our-story-ten-black.vercel.app");
+    expect(sheet).toHaveTextContent("marble-gp-c7e83.web.app");
 
     fireEvent.click(screen.getByTestId("btn-close-ats-cv"));
     expect(screen.queryByTestId("ats-resume-modal")).not.toBeInTheDocument();
 
+    fireEvent.click(screen.getByTestId("btn-lang-toggle"));
     fireEvent.click(screen.getByTestId("btn-download-cv"));
+    const educationEn = screen.getByTestId("ats-resume-education");
+    expect(educationEn).toHaveTextContent(
+      "B.Sc. in Informatics Engineering (Software Engineering & Information Systems)"
+    );
+    expect(educationEn).toHaveTextContent("2023 - Present");
+
     expect(screen.getByTestId("ats-resume-modal")).toBeVisible();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("ats-resume-modal")).not.toBeInTheDocument();

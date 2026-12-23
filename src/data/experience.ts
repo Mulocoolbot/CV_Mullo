@@ -32,24 +32,24 @@ export const skillCategories: { id: SkillCategory; label: LocalizedText }[] = [
 export const skillsData: SkillItem[] = [
   {
     id: "kotlin",
-    name: "Kotlin",
+    name: "Kotlin & Kotlin Multiplatform (KMP)",
     category: "frontend-mobile",
     categoryLabel: { id: "Mobile & Frontend", en: "Mobile & Frontend" },
     levelBadge: { id: "Core Production", en: "Core Production" },
     description: {
-      id: "Pengembangan aplikasi Android native dan arsitektur MVVM.",
-      en: "Native Android and MVVM development.",
+      id: "Arsitektur kode bersama Android & iOS untuk aplikasi mobile offline-first.",
+      en: "Shared Android & iOS architecture for offline-first mobile apps.",
     },
   },
   {
     id: "jetpack-compose",
-    name: "Jetpack Compose",
+    name: "Compose Multiplatform & Jetpack Compose",
     category: "frontend-mobile",
     categoryLabel: { id: "Mobile & Frontend", en: "Mobile & Frontend" },
     levelBadge: { id: "Core Production", en: "Core Production" },
     description: {
-      id: "UI deklaratif modern Android serta animasi Canvas 60FPS.",
-      en: "Modern declarative UI and 60FPS Canvas.",
+      id: "UI deklaratif lintas platform berbasis Material 3 dan animasi Canvas 60FPS.",
+      en: "Cross-platform declarative UI with Material 3 and 60FPS Canvas.",
     },
   },
   {
@@ -98,13 +98,35 @@ export const skillsData: SkillItem[] = [
   },
   {
     id: "threejs-webgl",
-    name: "Three.js & WebGL",
+    name: "Three.js, R3F & Rapier3D WASM",
     category: "frontend-mobile",
     categoryLabel: { id: "Mobile & Frontend", en: "Mobile & Frontend" },
     levelBadge: { id: "Core Production", en: "Core Production" },
     description: {
-      id: "Visualisasi web 3D interaktif dan UI audio spasial.",
-      en: "Interactive 3D web and spatial audio UI.",
+      id: "Rendering 3D interaktif, InstancedMesh, simulasi fisika real-time, dan spatial audio.",
+      en: "Interactive 3D rendering, InstancedMesh, real-time physics, and spatial audio.",
+    },
+  },
+  {
+    id: "3d-asset-motion-pipeline",
+    name: "3D Asset & Motion Pipeline",
+    category: "frontend-mobile",
+    categoryLabel: { id: "Mobile & Frontend", en: "Mobile & Frontend" },
+    levelBadge: { id: "Core Production", en: "Core Production" },
+    description: {
+      id: "Pipeline aset Blender 4.5 LTS, kompresi GLB/Draco PBR, GSAP, dan Framer Motion.",
+      en: "Blender 4.5 LTS asset pipeline, GLB/Draco PBR compression, GSAP, and Framer Motion.",
+    },
+  },
+  {
+    id: "state-schema-architecture",
+    name: "State & Schema Architecture",
+    category: "frontend-mobile",
+    categoryLabel: { id: "Mobile & Frontend", en: "Mobile & Frontend" },
+    levelBadge: { id: "Core Production", en: "Core Production" },
+    description: {
+      id: "Manajemen state reaktif dengan Zustand, validasi skema Zod, dan strict TypeScript.",
+      en: "Reactive state management with Zustand, Zod schema validation, and strict TypeScript.",
     },
   },
   {
@@ -142,13 +164,13 @@ export const skillsData: SkillItem[] = [
   },
   {
     id: "sql-room-db",
-    name: "SQL & Room Database",
+    name: "PostgreSQL, Drizzle ORM & Room KMP",
     category: "backend-db",
     categoryLabel: { id: "Backend & Sistem", en: "Backend & Systems" },
     levelBadge: { id: "Core Production", en: "Core Production" },
     description: {
-      id: "Perancangan skema relasional dan persistensi data luring.",
-      en: "Relational schema design and offline persistence.",
+      id: "Neon serverless Postgres, SQLite luring, Firebase, dan penyimpanan media Cloudinary.",
+      en: "Neon serverless Postgres, offline SQLite, Firebase, and Cloudinary media storage.",
     },
   },
   {
@@ -174,14 +196,14 @@ export const skillsData: SkillItem[] = [
     },
   },
   {
-    id: "on-device-ai-voice",
-    name: "On-Device AI & Voice Detection",
+    id: "browser-wasm-ai-tts",
+    name: "Browser WASM AI & Neural TTS",
     category: "ai-data",
     categoryLabel: { id: "AI & Data (R&D)", en: "AI & Data (R&D)" },
     levelBadge: { id: "Active R&D", en: "Active R&D" },
     description: {
-      id: "Inferensi AI suara lokal tanpa ketergantungan API eksternal.",
-      en: "Local voice inference without external API dependency.",
+      id: "Inferensi lokal SmolLM2 WASM & sintesis suara Kokoro-82M tanpa backend AI berbayar.",
+      en: "Local SmolLM2 WASM inference & Kokoro-82M neural audio without paid AI backends.",
     },
   },
   {
@@ -197,7 +219,7 @@ export const skillsData: SkillItem[] = [
   },
   {
     id: "agile-blackbox",
-    name: "Agile & Black Box Testing",
+    name: "Playwright E2E, Vitest & Black Box Testing",
     category: "workflow-soft",
     categoryLabel: {
       id: "Metode & Kepemimpinan",
@@ -205,8 +227,8 @@ export const skillsData: SkillItem[] = [
     },
     levelBadge: { id: "Workflow", en: "Workflow" },
     description: {
-      id: "Eksekusi sprint iteratif serta verifikasi perilaku perangkat lunak.",
-      en: "Iterative sprint execution and behavioral verification.",
+      id: "Pengujian E2E lintas browser, unit test Vitest, eksekusi sprint Agile, dan black box testing.",
+      en: "Cross-browser E2E tests, Vitest unit suites, Agile sprint execution, and black box verification.",
     },
   },
   {
@@ -233,8 +255,8 @@ export const skillsData: SkillItem[] = [
     },
     levelBadge: { id: "Workflow", en: "Workflow" },
     description: {
-      id: "Otomasi lint, typecheck, pengujian, dan deployment berkelanjutan ke Vercel serta GitHub Pages.",
-      en: "Automated linting, typechecking, testing, and continuous deployment to Vercel and GitHub Pages.",
+      id: "Otomasi lint, typecheck, pengujian, dan deployment ke Vercel, Firebase Hosting, serta GitHub Pages.",
+      en: "Automated linting, typechecking, testing, and deployment to Vercel, Firebase Hosting, and GitHub Pages.",
     },
   },
   {

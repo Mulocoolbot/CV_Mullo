@@ -88,16 +88,16 @@ describe("Services, Contact, Preferences & Responsive UI Suite", () => {
     );
 
     expect(screen.getByTestId("service-ref-landing-page")).toHaveTextContent(
-      "Ref: 3D Interactive Web"
+      "Ref: Our Story & 3D Interactive Web"
     );
     expect(screen.getByTestId("service-ref-web-app-si")).toHaveTextContent(
-      "Ref: Fact Check & BEDULANG SuperApp"
+      "Ref: Fact Check, Our Story & BEDULANG SuperApp"
     );
     expect(screen.getByTestId("service-ref-mobile-android")).toHaveTextContent(
       "Ref: MFit"
     );
     expect(screen.getByTestId("custom-banner-ref")).toHaveTextContent(
-      "Ref: Fact Check & 3D Interactive Web"
+      "Ref: Marble GP & Fact Check"
     );
 
     const waPrefix = "https://wa.me/6282280113212?text=";

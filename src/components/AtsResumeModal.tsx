@@ -3,15 +3,24 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Printer, X } from "lucide-react";
-import { timelineData } from "@/data/experience";
+import {
+  skillCategories,
+  skillsData,
+  timelineData,
+} from "@/data/experience";
 import { profileData } from "@/data/profile";
 import { projectsData } from "@/data/projects";
 import { contactConfig } from "@/data/services";
 import { accentPalette, usePreferences } from "@/hooks/usePreferences";
+import { getAssetPath } from "@/utils/assetPath";
 
 interface AtsResumeModalProps {
   isOpen: boolean;
   onClose: () => void;
+}
+
+function formatDisplayUrl(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "");
 }
 
 export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
@@ -45,9 +54,30 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
     }
   };
 
+  const educationItems = timelineData.filter(
+    (item) => item.category === "education"
+  );
   const experienceItems = timelineData.filter(
     (item) => item.category !== "education"
   );
+  const groupedSkills = skillCategories
+    .filter((cat) => cat.id !== "all")
+    .map((cat) => ({
+      id: cat.id,
+      label: cat.label[lang],
+      items: skillsData
+        .filter((skill) => skill.category === cat.id)
+        .map((skill) => skill.name),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const contactItems = [
+    profileData.location,
+    contactConfig.whatsappRaw,
+    contactConfig.email,
+    formatDisplayUrl(contactConfig.githubUrl),
+    formatDisplayUrl(contactConfig.instagramUrl),
+  ];
 
   const modalContent = (
     <div
@@ -82,7 +112,7 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
               type="button"
               data-testid="btn-print-ats-cv"
               onClick={handlePrintCv}
-              className={`inline-flex items-center gap-2 rounded-xl ${currentAccent.bg} px-4 py-2 text-xs font-bold text-zinc-950 transition-opacity hover:opacity-90`}
+              className={`inline-flex items-center gap-2 rounded-xl ${currentAccent.bg} px-4 py-2 text-xs font-bold text-zinc-950 transition-all duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2`}
             >
               <Printer aria-hidden="true" className="h-4 w-4" />
               <span>
@@ -95,7 +125,7 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
               data-testid="btn-close-ats-cv"
               aria-label={lang === "id" ? "Tutup pratinjau CV" : "Close CV preview"}
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-500/30 px-3.5 py-2 text-xs font-semibold transition-colors hover:bg-zinc-500/10"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-500/30 px-3.5 py-2 text-xs font-semibold transition-all duration-150 ease-out hover:bg-zinc-500/10 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
             >
               <X aria-hidden="true" className="h-4 w-4" />
               <span>{lang === "id" ? "Tutup" : "Close"}</span>
@@ -106,25 +136,39 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
         <article
           id="ats-resume-sheet"
           data-testid="ats-resume-sheet"
-          className="space-y-6 rounded-2xl border border-zinc-300 bg-white p-6 text-black shadow-sm sm:p-10 print:w-full print:max-w-none print:rounded-none print:border-0 print:bg-white print:p-6 print:text-black print:shadow-none"
+          className="space-y-6 rounded-2xl border border-zinc-300 bg-white p-6 text-black shadow-sm sm:p-10 print:w-full print:max-w-none print:rounded-none print:border-0 print:bg-white print:p-0 print:text-black print:shadow-none"
         >
-          <header className="space-y-2 border-b-2 border-zinc-900 pb-4">
-            <h1 className="text-2xl font-bold uppercase tracking-tight sm:text-3xl">
-              {profileData.name}
-            </h1>
-            <p className="text-sm font-semibold text-zinc-700">
-              Web &amp; Mobile Apps Developer | Full Stack Developer
-            </p>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-relaxed text-zinc-700">
-              <span>Bandar Lampung, Indonesia</span>
-              <span>{contactConfig.whatsappRaw}</span>
-              <span>{contactConfig.email}</span>
-              <span>github.com/Mulocoolbot</span>
-              <span>instagram.com/mullo._s</span>
+          <header className="flex items-start justify-between gap-4 border-b-2 border-zinc-900 pb-4 print:break-inside-avoid">
+            <div className="min-w-0 flex-1 space-y-2">
+              <h1 className="text-2xl font-bold uppercase tracking-tight sm:text-3xl">
+                {profileData.name}
+              </h1>
+              <p
+                data-testid="ats-resume-roles"
+                className="text-sm font-semibold text-zinc-700"
+              >
+                {profileData.roles.join(" | ")}
+              </p>
+              <div
+                data-testid="ats-resume-contact"
+                className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-relaxed text-zinc-700"
+              >
+                {contactItems.map((item) => (
+                  <span key={item}>{item}</span>
+                ))}
+              </div>
             </div>
+
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={getAssetPath(profileData.avatarUrl)}
+              alt={profileData.name}
+              data-testid="ats-resume-avatar"
+              className="h-20 w-20 shrink-0 rounded-xl border border-zinc-300 object-cover object-top sm:h-24 sm:w-24 print:h-20 print:w-20"
+            />
           </header>
 
-          <section className="space-y-2">
+          <section className="space-y-2 print:break-inside-avoid">
             <h2 className="border-b border-zinc-300 pb-1 text-xs font-bold uppercase tracking-wider text-zinc-900">
               {lang === "id" ? "Ringkasan Profesional" : "Professional Summary"}
             </h2>
@@ -135,22 +179,33 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
             </div>
           </section>
 
-          <section className="space-y-2">
+          <section
+            data-testid="ats-resume-education"
+            className="space-y-2 print:break-inside-avoid"
+          >
             <h2 className="border-b border-zinc-300 pb-1 text-xs font-bold uppercase tracking-wider text-zinc-900">
               {lang === "id" ? "Pendidikan" : "Education"}
             </h2>
-            <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-              <p className="font-bold text-zinc-900">
-                Institut Teknologi Sumatera (ITERA)
-              </p>
-              <p className="font-medium text-zinc-600">
-                Bandar Lampung, Indonesia
-              </p>
+            <div className="space-y-2">
+              {educationItems.map((item) => (
+                <div key={item.id} className="space-y-0.5 print:break-inside-avoid">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                    <p className="font-bold text-zinc-900">
+                      {item.organization}
+                    </p>
+                    <p className="font-medium text-zinc-600 tabular-nums">
+                      {`${item.location} · ${item.period[lang]}`}
+                    </p>
+                  </div>
+                  <p className="text-xs font-semibold text-zinc-800">
+                    {item.roleOrDegree[lang]}
+                  </p>
+                  <p className="text-xs leading-relaxed text-zinc-700">
+                    {item.summary[lang]}
+                  </p>
+                </div>
+              ))}
             </div>
-            <p className="text-xs font-semibold text-zinc-800">
-              S1 Teknik Informatika (2023 - Present, Fokus RPL &amp; Sistem
-              Informasi)
-            </p>
           </section>
 
           <section className="space-y-3">
@@ -161,7 +216,7 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
             </h2>
             <div className="space-y-3">
               {experienceItems.map((item) => (
-                <div key={item.id} className="space-y-1">
+                <div key={item.id} className="space-y-1 print:break-inside-avoid">
                   <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
                     <p className="font-bold text-zinc-900">
                       {`${item.roleOrDegree[lang]}, ${item.organization}`}
@@ -191,7 +246,10 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
             </h2>
             <div className="space-y-2.5">
               {projectsData.map((project) => (
-                <div key={project.id} className="space-y-0.5">
+                <div
+                  key={project.id}
+                  className="space-y-0.5 print:break-inside-avoid"
+                >
                   <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
                     <p className="font-bold text-zinc-900">
                       {project.localizedTitle
@@ -202,9 +260,16 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
                       {project.techStack.join(", ")}
                     </p>
                   </div>
-                  <p className="text-[11px] font-semibold text-zinc-700">
-                    {project.role[lang]}
-                  </p>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-[11px]">
+                    <p className="font-semibold text-zinc-700">
+                      {project.role[lang]}
+                    </p>
+                    {project.liveDemoUrl && (
+                      <p className="font-mono text-zinc-600">
+                        {`Live Demo: ${formatDisplayUrl(project.liveDemoUrl)}`}
+                      </p>
+                    )}
+                  </div>
                   <p className="text-xs leading-relaxed text-zinc-800">
                     {project.shortSummary[lang]}
                   </p>
@@ -213,23 +278,24 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
             </div>
           </section>
 
-          <section className="space-y-2">
+          <section
+            data-testid="ats-resume-skills"
+            className="space-y-2 print:break-inside-avoid"
+          >
             <h2 className="border-b border-zinc-300 pb-1 text-xs font-bold uppercase tracking-wider text-zinc-900">
               {lang === "id"
                 ? "Keahlian Teknis & Soft Skills"
                 : "Technical & Soft Skills"}
             </h2>
             <div className="space-y-1 text-xs leading-relaxed text-zinc-800">
-              <p>
-                <span className="font-bold text-zinc-900">Core Stack: </span>
-                {profileData.coreStack.join(", ")}
-              </p>
-              <p>
-                <span className="font-bold text-zinc-900">
-                  Exploring &amp; R&amp;D:{" "}
-                </span>
-                {profileData.exploringStack.join(", ")}
-              </p>
+              {groupedSkills.map((group) => (
+                <p key={group.id}>
+                  <span className="font-bold text-zinc-900">
+                    {`${group.label}: `}
+                  </span>
+                  {group.items.join(", ")}
+                </p>
+              ))}
               <p>
                 <span className="font-bold text-zinc-900">Soft Skills: </span>
                 {profileData.softSkills.join(", ")}

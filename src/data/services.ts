@@ -52,7 +52,7 @@ export const primaryPackages: PrimaryServicePackage[] = [
         "Direct integration with business WhatsApp & social channels",
       ],
     },
-    referenceProject: "3D Interactive Web",
+    referenceProject: "Our Story & 3D Interactive Web",
     techTags: ["Next.js", "Tailwind CSS", "SEO Ready"],
     featured: false,
     whatsappMessage: {
@@ -94,7 +94,7 @@ export const primaryPackages: PrimaryServicePackage[] = [
         "Secure multi-role access control (Admin, Staff, User)",
       ],
     },
-    referenceProject: "Fact Check & BEDULANG SuperApp",
+    referenceProject: "Fact Check, Our Story & BEDULANG SuperApp",
     techTags: ["Laravel", "Next.js", "REST API", "MySQL"],
     featured: true,
     whatsappMessage: {
@@ -156,7 +156,7 @@ export const customBanner: CustomConsultationBanner = {
     id: "Punya ide sistem khusus, butuh riset AI/Python, atau masih bingung menentukan paket yang pas? Diskusikan kebutuhanmu secara gratis.",
     en: "Have a custom system idea, need AI/Python R&D, or unsure which package fits best? Let's discuss your requirements for free.",
   },
-  referenceProject: "Fact Check & 3D Interactive Web",
+  referenceProject: "Marble GP & Fact Check",
   whatsappMessage: {
     id: "Halo Ahmad, saya ingin berdiskusi mengenai kolaborasi Part-Time / R&D AI atau konsultasi kebutuhan sistem khusus.",
     en: "Hi Ahmad, I would like to discuss a Part-Time / AI R&D collaboration or custom system consultation.",

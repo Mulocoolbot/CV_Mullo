@@ -40,6 +40,22 @@ const LOGO_PROJECT_CASES = [
     expectedTitleEn: "Fact Check — News Verification Desk",
   },
   {
+    id: "our-story",
+    expectedLogo: "/images/projects/our-story/logo.svg",
+    expectedBg: "dark",
+    expectedSurfaceClass: "bg-[#0E1014]",
+    expectedTitleId: "Our Story",
+    expectedTitleEn: "Our Story",
+  },
+  {
+    id: "marble-gp",
+    expectedLogo: "/images/projects/marble-gp/logo.svg",
+    expectedBg: "dark",
+    expectedSurfaceClass: "bg-[#0E1014]",
+    expectedTitleId: "Marble GP",
+    expectedTitleEn: "Marble GP",
+  },
+  {
     id: "3d-porto-web",
     expectedLogo: "/images/projects/3d-porto-web/logo.png",
     expectedBg: "dark",
@@ -59,7 +75,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders exactly 3 active projects and 4 category tabs", () => {
+  it("renders exactly 5 active projects and 4 category tabs", () => {
     expect(projectCategories.map((c) => c.id)).toEqual([
       "all",
       "mobile",
@@ -69,6 +85,8 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
     expect(projectsData.map((p) => p.id)).toEqual([
       "mfit-gym-tracker",
       "hoax-news-detector",
+      "our-story",
+      "marble-gp",
       "3d-porto-web",
     ]);
 
@@ -93,6 +111,8 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
     expect(cardIds).toEqual([
       "project-card-mfit-gym-tracker",
       "project-card-hoax-news-detector",
+      "project-card-our-story",
+      "project-card-marble-gp",
       "project-card-3d-porto-web",
     ]);
   });
@@ -107,11 +127,15 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
     expect(
       screen.queryByTestId("project-card-hoax-news-detector")
     ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("project-card-our-story")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("project-card-marble-gp")).not.toBeInTheDocument();
     expect(
       screen.queryByTestId("project-card-3d-porto-web")
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("filter-tab-web"));
+    expect(screen.getByTestId("project-card-our-story")).toBeInTheDocument();
+    expect(screen.getByTestId("project-card-marble-gp")).toBeInTheDocument();
     expect(screen.getByTestId("project-card-3d-porto-web")).toBeInTheDocument();
     expect(
       screen.queryByTestId("project-card-mfit-gym-tracker")
@@ -127,6 +151,8 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
     expect(
       screen.queryByTestId("project-card-mfit-gym-tracker")
     ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("project-card-our-story")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("project-card-marble-gp")).not.toBeInTheDocument();
     expect(
       screen.queryByTestId("project-card-3d-porto-web")
     ).not.toBeInTheDocument();
@@ -288,7 +314,12 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
   it("balances card and modal footer action grids across 1-action and 2-action projects", () => {
     render(<HomePage />);
 
-    for (const id of ["mfit-gym-tracker", "hoax-news-detector"]) {
+    for (const id of [
+      "mfit-gym-tracker",
+      "hoax-news-detector",
+      "our-story",
+      "marble-gp",
+    ]) {
       expect(screen.getByTestId(`project-card-${id}`)).toHaveClass(
         "h-full",
         "flex-col"
@@ -316,15 +347,25 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
       "href",
       "https://sistem-pendeteksi-berita-hoaks.vercel.app/"
     );
-
-    fireEvent.click(screen.getByTestId("btn-case-study-hoax-news-detector"));
-    expect(screen.getByTestId("modal-footer-actions")).toHaveClass(
-      "sm:justify-between"
+    expect(screen.getByTestId("link-demo-our-story")).toHaveAttribute(
+      "href",
+      "https://our-story-ten-black.vercel.app"
     );
-    expect(
-      screen.getByTestId("modal-link-demo-hoax-news-detector")
-    ).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId("btn-close-modal"));
+    expect(screen.getByTestId("link-demo-marble-gp")).toHaveAttribute(
+      "href",
+      "https://marble-gp-c7e83.web.app"
+    );
+
+    for (const id of ["hoax-news-detector", "our-story", "marble-gp"]) {
+      fireEvent.click(screen.getByTestId(`btn-case-study-${id}`));
+      expect(screen.getByTestId("modal-footer-actions")).toHaveClass(
+        "sm:justify-between"
+      );
+      expect(
+        screen.getByTestId(`modal-link-demo-${id}`)
+      ).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("btn-close-modal"));
+    }
 
     fireEvent.click(screen.getByTestId("btn-case-study-3d-porto-web"));
     expect(screen.getByTestId("modal-footer-actions")).toHaveClass(
