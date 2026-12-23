@@ -12,11 +12,11 @@ interface SiteShellProps {
 export function SiteShell({ children }: SiteShellProps) {
   return (
     <SmoothScrollProvider>
-      <div className="bg-[#F4F3EF] dark:bg-[#10110F] relative flex min-h-screen w-full max-w-full flex-col overflow-x-hidden">
+      <div className="bg-[#F4F3EF] dark:bg-[#10110F] relative flex min-h-screen w-full max-w-full flex-col overflow-x-clip">
         <TopNavbar />
         <main
           id="main-content"
-          className="relative z-10 flex-1 bg-transparent w-full max-w-full overflow-x-hidden"
+          className="relative z-10 flex-1 bg-transparent w-full max-w-full overflow-x-clip"
         >
           {children}
         </main>

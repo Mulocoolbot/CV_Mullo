@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowUpRight, Check, Copy, MessageCircle } from "lucide-react";
 import { ContactInquiryForm } from "@/components/ContactInquiryForm";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { TactileKeycapScene } from "@/components/TactileKeycapScene";
 import {
   buildDirectWhatsAppUrl,
   contactConfig,
@@ -52,58 +53,83 @@ export function ContactFooterSection() {
     }
   };
 
+  const handleContactKeyPress = () => {
+    const nameInput = document.getElementById("client-name-input");
+    if (nameInput instanceof HTMLInputElement) {
+      nameInput.focus();
+    }
+  };
+
   return (
     <footer
       id="contact"
       data-testid="contact-footer-section"
       className={`scroll-mt-24 w-full max-w-7xl mx-auto px-5 sm:px-8 pt-16 md:pt-24 pb-10 overflow-x-clip border-t ${dividerColor}`}
     >
-      <div className="space-y-6 pb-14 md:pb-16">
-        <p
-          className={`font-mono text-xs uppercase tracking-[0.14em] ${tokens.textMuted}`}
-        >
-          {lang === "id" ? "04 / KONTAK" : "04 / CONTACT"}
-        </p>
-
-        <h2 className="text-4xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-7xl">
-          {lang === "id" ? "Mari berdiskusi" : "Let's talk"}
-        </h2>
-
-        <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-          <a
-            href={`mailto:${contactConfig.email}`}
-            data-testid="contact-email-link"
-            className="break-all text-xl font-medium tracking-[-0.02em] underline decoration-[#DFDDD5] decoration-1 underline-offset-8 transition-colors duration-150 hover:text-[#2563EB] hover:decoration-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:text-3xl dark:decoration-[#262825] dark:hover:text-[#60A5FA] dark:hover:decoration-[#60A5FA]"
+      <div className="grid grid-cols-1 gap-8 pb-14 md:pb-16 lg:grid-cols-12 lg:items-center">
+        <div className="space-y-6 lg:col-span-8 min-w-0">
+          <p
+            className={`font-mono text-xs uppercase tracking-[0.14em] ${tokens.textMuted}`}
           >
-            {contactConfig.email}
-          </a>
+            {lang === "id" ? "04 / KONTAK" : "04 / CONTACT"}
+          </p>
 
-          <button
-            type="button"
-            data-testid="btn-copy-email"
-            data-copied={copied ? "true" : "false"}
-            onClick={handleCopyEmail}
-            className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 rounded-full border px-4 font-mono text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
-              copied
-                ? "border-emerald-600/50 text-emerald-700 dark:border-emerald-400/50 dark:text-emerald-400"
-                : `${dividerColor} ${tokens.textMuted} hover:border-[#2563EB] hover:text-[#121311] dark:hover:text-[#F4F3EF]`
-            }`}
-          >
-            {copied ? (
-              <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-            ) : (
-              <Copy aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-            )}
-            <span>
-              {copied
-                ? lang === "id"
-                  ? "Tersalin!"
-                  : "Copied!"
-                : lang === "id"
-                  ? "Salin email"
-                  : "Copy email"}
-            </span>
-          </button>
+          <h2 className="text-4xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-7xl">
+            {lang === "id" ? "Mari berdiskusi" : "Let's talk"}
+          </h2>
+
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
+            <a
+              href={`mailto:${contactConfig.email}`}
+              data-testid="contact-email-link"
+              className="break-all text-xl font-medium tracking-[-0.02em] underline decoration-[#DFDDD5] decoration-1 underline-offset-8 transition-colors duration-150 hover:text-[#2563EB] hover:decoration-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:text-3xl dark:decoration-[#262825] dark:hover:text-[#60A5FA] dark:hover:decoration-[#60A5FA]"
+            >
+              {contactConfig.email}
+            </a>
+
+            <button
+              type="button"
+              data-testid="btn-copy-email"
+              data-copied={copied ? "true" : "false"}
+              onClick={handleCopyEmail}
+              className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 rounded-full border px-4 font-mono text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                copied
+                  ? "border-emerald-600/50 text-emerald-700 dark:border-emerald-400/50 dark:text-emerald-400"
+                  : `${dividerColor} ${tokens.textMuted} hover:border-[#2563EB] hover:text-[#121311] dark:hover:text-[#F4F3EF]`
+              }`}
+            >
+              {copied ? (
+                <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <Copy aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+              )}
+              <span>
+                {copied
+                  ? lang === "id"
+                    ? "Tersalin!"
+                    : "Copied!"
+                  : lang === "id"
+                    ? "Salin email"
+                    : "Copy email"}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center lg:col-span-4 lg:justify-end">
+          <TactileKeycapScene
+            keys={["O."]}
+            variant="section"
+            baseRotation={[0.26, -0.24, 0]}
+            onKeyPress={handleContactKeyPress}
+            testId="contact-keycap-scene"
+            className="h-28 w-28 sm:h-40 sm:w-40"
+            ariaLabel={
+              lang === "id"
+                ? "Keycap 3D huruf O titik. Klik untuk memfokuskan form kontak."
+                : "Interactive 3D keycap O dot. Click to focus the contact name input."
+            }
+          />
         </div>
       </div>
 

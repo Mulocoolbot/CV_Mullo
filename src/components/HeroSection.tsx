@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDownRight, FileText } from "lucide-react";
 import { AtsResumeModal } from "@/components/AtsResumeModal";
-import { HeroKeycap3D } from "@/components/HeroKeycap3D";
+import { TactileKeycapScene } from "@/components/TactileKeycapScene";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { profileData } from "@/data/profile";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -135,8 +135,28 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 min-w-0 flex items-center justify-center">
-          <HeroKeycap3D />
+        <div className="lg:col-span-5 min-w-0 flex flex-col items-center justify-center gap-3">
+          <TactileKeycapScene
+            keys={["M", "U", "L", "L", "O."]}
+            variant="hero"
+            baseRotation={[0.28, -0.22, 0]}
+            enableKeyboardShortcut
+            testId="hero-keycap-scene"
+            className="h-[290px] w-full sm:h-[350px] lg:h-[390px]"
+            ariaLabel={
+              lang === "id"
+                ? "Klaster keycap mekanikal 3D M U L L O. Klik tombol atau ketik M U L L O."
+                : "Interactive 3D mechanical keycap cluster labeled M U L L O. Click keys or type M U L L O."
+            }
+          />
+          <p
+            data-testid="keycap-hint"
+            className="font-mono text-[11px] tracking-wide text-[#5C5E58] dark:text-[#9A9C95]"
+          >
+            {lang === "id"
+              ? "Klik tombol atau ketik M U L L O"
+              : "Click keys or type M U L L O"}
+          </p>
         </div>
       </div>
 

@@ -387,7 +387,7 @@ describe("Contact Footer, Multi-Page Navigation, Preferences & Responsive UI Sui
     });
 
     renderWithShell(<HomePage />, "/");
-    expect(screen.getByTestId("card-3d-canvas")).toHaveAttribute(
+    expect(screen.getByTestId("hero-keycap-scene")).toHaveAttribute(
       "data-mobile-optimized",
       "true"
     );
@@ -396,7 +396,7 @@ describe("Contact Footer, Multi-Page Navigation, Preferences & Responsive UI Sui
       window.innerWidth = 1280;
       window.dispatchEvent(new Event("resize"));
     });
-    expect(screen.getByTestId("card-3d-canvas")).toHaveAttribute(
+    expect(screen.getByTestId("hero-keycap-scene")).toHaveAttribute(
       "data-mobile-optimized",
       "false"
     );

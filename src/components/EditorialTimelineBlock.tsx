@@ -5,23 +5,33 @@ import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { AchievementsBlock } from "@/components/AchievementsBlock";
 import {
+  TactileKeycapScene,
+  type KeycapLegendKey,
+} from "@/components/TactileKeycapScene";
+import {
   achievementsData,
   timelineCategories,
   timelineData,
 } from "@/data/experience";
 import { themeTokens, usePreferences } from "@/hooks/usePreferences";
-import type { TimelineCategory } from "@/types/cv";
+import type { AchievementItem, TimelineCategory } from "@/types/cv";
 
 interface EditorialTimelineBlockProps {
   variant?: "home" | "full";
+  achievements?: AchievementItem[];
 }
 
 export function EditorialTimelineBlock({
   variant = "home",
+  achievements = achievementsData,
 }: EditorialTimelineBlockProps) {
   const { lang, theme } = usePreferences();
   const tokens = themeTokens[theme];
   const isFull = variant === "full";
+  const hasAchievements = achievements.length > 0;
+  const experienceKeys: KeycapLegendKey[] = hasAchievements
+    ? ["L"]
+    : ["L", "L"];
   const [activeTab, setActiveTab] = useState<TimelineCategory>("all");
 
   const dividerColor =
@@ -55,26 +65,49 @@ export function EditorialTimelineBlock({
         isFull ? "border-t pt-14 md:pt-20" : "mt-16 md:mt-24 border-t pt-14 md:pt-20"
       } ${dividerColor}`}
     >
-      <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-3">
-          <p
-            className={`font-mono text-xs uppercase tracking-[0.14em] ${tokens.textMuted}`}
-          >
-            {lang === "id" ? "03 / PENGALAMAN" : "03 / EXPERIENCE"}
-          </p>
-          {isFull ? (
-            <h1 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
-              {lang === "id"
-                ? "Pengalaman & Pendidikan"
-                : "Experience & Education"}
-            </h1>
-          ) : (
-            <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-              {lang === "id"
-                ? "Pengalaman & Pendidikan"
-                : "Experience & Education"}
-            </h2>
-          )}
+      <div className="mb-10 space-y-6">
+        <div className="flex items-start justify-between gap-4 sm:items-end">
+          <div className="space-y-3 min-w-0">
+            <p
+              className={`font-mono text-xs uppercase tracking-[0.14em] ${tokens.textMuted}`}
+            >
+              {lang === "id" ? "03 / PENGALAMAN" : "03 / EXPERIENCE"}
+            </p>
+            {isFull ? (
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
+                {lang === "id"
+                  ? "Pengalaman & Pendidikan"
+                  : "Experience & Education"}
+              </h1>
+            ) : (
+              <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
+                {lang === "id"
+                  ? "Pengalaman & Pendidikan"
+                  : "Experience & Education"}
+              </h2>
+            )}
+          </div>
+
+          <TactileKeycapScene
+            keys={experienceKeys}
+            variant="section"
+            baseRotation={[0.26, -0.28, 0.03]}
+            testId="experience-keycap-scene"
+            className={
+              hasAchievements
+                ? "h-20 w-20 sm:h-24 sm:w-24 shrink-0"
+                : "h-20 w-36 sm:h-24 sm:w-44 shrink-0"
+            }
+            ariaLabel={
+              hasAchievements
+                ? lang === "id"
+                  ? "Keycap 3D huruf L untuk bagian Pengalaman"
+                  : "Interactive 3D keycap L for Experience section"
+                : lang === "id"
+                  ? "Keycap 3D huruf L dan L untuk bagian Pengalaman"
+                  : "Interactive 3D keycaps L L for Experience section"
+            }
+          />
         </div>
 
         {isFull ? (
@@ -118,7 +151,7 @@ export function EditorialTimelineBlock({
           </div>
         ) : (
           <p
-            className={`max-w-[44ch] text-[15px] leading-relaxed ${tokens.textMuted}`}
+            className={`max-w-[52ch] text-[15px] leading-relaxed ${tokens.textMuted}`}
           >
             {lang === "id"
               ? `Menampilkan ${displayedItems.length} riwayat terbaru dari total ${timelineData.length} catatan karier & pendidikan.`
@@ -225,9 +258,7 @@ export function EditorialTimelineBlock({
         </div>
       )}
 
-      {isFull && achievementsData.length > 0 && (
-        <AchievementsBlock items={achievementsData} />
-      )}
+      {isFull && hasAchievements && <AchievementsBlock items={achievements} />}
     </div>
   );
 }

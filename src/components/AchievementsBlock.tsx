@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
+import { TactileKeycapScene } from "@/components/TactileKeycapScene";
 import { themeTokens, usePreferences } from "@/hooks/usePreferences";
 import type { AchievementItem } from "@/types/cv";
 
@@ -26,15 +27,30 @@ export function AchievementsBlock({ items }: AchievementsBlockProps) {
       data-testid="achievements-block"
       className={`mt-16 md:mt-24 border-t pt-14 md:pt-20 ${dividerColor}`}
     >
-      <div className="mb-10 space-y-3">
-        <p
-          className={`font-mono text-xs uppercase tracking-[0.14em] ${tokens.textMuted}`}
-        >
-          {lang === "id" ? "04 / PENCAPAIAN" : "04 / ACHIEVEMENTS"}
-        </p>
-        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-          {lang === "id" ? "Pencapaian & Penghargaan" : "Achievements"}
-        </h2>
+      <div className="mb-10 flex items-start justify-between gap-4 sm:items-end">
+        <div className="space-y-3 min-w-0">
+          <p
+            className={`font-mono text-xs uppercase tracking-[0.14em] ${tokens.textMuted}`}
+          >
+            {lang === "id" ? "04 / PENCAPAIAN" : "04 / ACHIEVEMENTS"}
+          </p>
+          <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
+            {lang === "id" ? "Pencapaian & Penghargaan" : "Achievements"}
+          </h2>
+        </div>
+
+        <TactileKeycapScene
+          keys={["L"]}
+          variant="section"
+          baseRotation={[0.28, -0.26, -0.03]}
+          testId="achievements-keycap-scene"
+          className="h-20 w-20 sm:h-24 sm:w-24 shrink-0"
+          ariaLabel={
+            lang === "id"
+              ? "Keycap 3D huruf L untuk bagian Pencapaian"
+              : "Interactive 3D keycap L for Achievements section"
+          }
+        />
       </div>
 
       <ol className={`divide-y border-y ${divideLine} ${dividerColor}`}>

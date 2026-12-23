@@ -1,10 +1,13 @@
-"""Procedural Blender 4.5 LTS generator for the Hero Tactile Keycap ('M').
+"""Procedural Blender 4.5 LTS generator for the Modular Keycap Kit (M-U-L-L-O.).
 
-Produces a lightweight, offline-safe GLB (no external textures, no Draco CDN)
-with three distinct named meshes:
-  - KeycapBase   : anodized dark slate aluminum switch housing + MX stem collar
-  - KeycapCap    : sculpted minimalist PBT-style keycap with concave top dish
-  - KeycapLegend : geometric bold 'M' relief projected onto the top dish
+Produces a single lightweight, offline-safe GLB (no external textures, no Draco CDN)
+with six distinct named meshes:
+  - KeycapBase  : anodized dark slate aluminum switch housing + MX stem collar
+  - KeycapCap   : sculpted minimalist PBT-style keycap with concave top dish
+  - Legend_M    : geometric bold 'M' relief projected onto the top dish
+  - Legend_U    : geometric bold 'U' relief projected onto the top dish
+  - Legend_L    : geometric bold 'L' relief projected onto the top dish
+  - Legend_ODot : geometric bold 'O.' relief projected onto the top dish
 """
 
 import math
@@ -17,7 +20,7 @@ from mathutils import Vector
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
-OUTPUT_PATH = os.path.join(REPO_ROOT, "public", "models", "mullo-keycap.glb")
+OUTPUT_PATH = os.path.join(REPO_ROOT, "public", "models", "mullo-keycap-kit.glb")
 MAX_BYTES = 150 * 1024
 
 CAP_TOP_BASE_Z = 0.72
@@ -339,23 +342,124 @@ def _add_subdivided_quad_strip(
         )
 
 
-def build_keycap_legend(material: bpy.types.Material) -> bpy.types.Object:
+def _weld_and_clean_legend(bm: bmesh.types.BMesh) -> None:
+    """Weld shared seam vertices and remove internal coplanar seam walls."""
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    internal_faces = [
+        f
+        for f in bm.faces
+        if all(len(e.link_faces) > 2 for e in f.edges)
+    ]
+    if internal_faces:
+        bmesh.ops.delete(bm, geom=internal_faces, context="FACES_ONLY")
+
+
+def _add_arc_strip(
+    bm: bmesh.types.BMesh,
+    cx: float,
+    cy: float,
+    rx_in: float,
+    ry_in: float,
+    rx_out: float,
+    ry_out: float,
+    angle_start: float,
+    angle_end: float,
+    segments: int,
+    embed: float,
+    relief: float,
+    closed: bool = False,
+    power: float = 2.0,
+) -> None:
+    """Create a dish-hugging curved arc or closed superellipse ring strip."""
+    count = segments if closed else segments + 1
+    in_b = []
+    in_t = []
+    out_b = []
+    out_t = []
+
+    for i in range(count):
+        t = i / segments
+        angle = angle_start + (angle_end - angle_start) * t
+        if abs(power - 2.0) < 1e-6:
+            ca = math.cos(angle)
+            sa = math.sin(angle)
+            xi = cx + ca * rx_in
+            yi = cy + sa * ry_in
+            xo = cx + ca * rx_out
+            yo = cy + sa * ry_out
+        else:
+            ox, oy = superellipse_point(angle, rx_out, ry_out, power)
+            ix, iy = superellipse_point(angle, rx_in, ry_in, power)
+            xo, yo = cx + ox, cy + oy
+            xi, yi = cx + ix, cy + iy
+
+        dzi = cap_dish_z(xi, yi)
+        dzo = cap_dish_z(xo, yo)
+        in_b.append(bm.verts.new((xi, yi, dzi - embed)))
+        in_t.append(bm.verts.new((xi, yi, dzi + relief)))
+        out_b.append(bm.verts.new((xo, yo, dzo - embed)))
+        out_t.append(bm.verts.new((xo, yo, dzo + relief)))
+
+    edge_count = segments
+    for i in range(edge_count):
+        j = (i + 1) % count
+        bm.faces.new((in_t[i], out_t[i], out_t[j], in_t[j]))
+        bm.faces.new((in_b[i], in_b[j], out_b[j], out_b[i]))
+        bm.faces.new((out_b[i], out_b[j], out_t[j], out_t[i]))
+        bm.faces.new((in_b[j], in_b[i], in_t[i], in_t[j]))
+
+    if not closed:
+        bm.faces.new((in_b[0], out_b[0], out_t[0], in_t[0]))
+        bm.faces.new((out_b[-1], in_b[-1], in_t[-1], out_t[-1]))
+
+
+def _add_disc_relief(
+    bm: bmesh.types.BMesh,
+    cx: float,
+    cy: float,
+    radius: float,
+    segments: int,
+    embed: float,
+    relief: float,
+) -> None:
+    """Create a dish-hugging circular dot solid."""
+    ring_b = []
+    ring_t = []
+    for i in range(segments):
+        angle = (2.0 * math.pi * i) / segments
+        x = cx + math.cos(angle) * radius
+        y = cy + math.sin(angle) * radius
+        dz = cap_dish_z(x, y)
+        ring_b.append(bm.verts.new((x, y, dz - embed)))
+        ring_t.append(bm.verts.new((x, y, dz + relief)))
+
+    cdz = cap_dish_z(cx, cy)
+    center_b = bm.verts.new((cx, cy, cdz - embed))
+    center_t = bm.verts.new((cx, cy, cdz + relief))
+
+    for i in range(segments):
+        j = (i + 1) % segments
+        bm.faces.new((center_t, ring_t[i], ring_t[j]))
+        bm.faces.new((center_b, ring_b[j], ring_b[i]))
+        bm.faces.new((ring_b[i], ring_b[j], ring_t[j], ring_t[i]))
+
+
+def build_legend_m(material: bpy.types.Material) -> bpy.types.Object:
     """Build crisp geometric industrial 'M' hugging the concave top dish."""
     bm = bmesh.new()
 
-    half_w = 0.31
-    half_h = 0.28
-    stem = 0.115
+    half_w = 0.30
+    half_h = 0.27
+    stem = 0.105
     inner_x = half_w - stem
     diag_top_y = half_h
-    diag_bot_at_stem = 0.092
+    diag_bot_at_stem = 0.085
     center_top_y = -0.025
-    center_bot_y = -0.215
+    center_bot_y = -0.21
 
     embed = 0.018
     relief = 0.018
 
-    # Left vertical stem (Blender +Y maps to top/up when viewed in Three.js)
     _add_subdivided_quad_strip(
         bm,
         (-half_w, -half_h),
@@ -367,7 +471,6 @@ def build_keycap_legend(material: bpy.types.Material) -> bpy.types.Object:
         embed=embed,
         relief=relief,
     )
-    # Right vertical stem
     _add_subdivided_quad_strip(
         bm,
         (inner_x, -half_h),
@@ -379,7 +482,6 @@ def build_keycap_legend(material: bpy.types.Material) -> bpy.types.Object:
         embed=embed,
         relief=relief,
     )
-    # Left diagonal bar
     _add_subdivided_quad_strip(
         bm,
         (-inner_x, diag_bot_at_stem),
@@ -391,7 +493,6 @@ def build_keycap_legend(material: bpy.types.Material) -> bpy.types.Object:
         embed=embed,
         relief=relief,
     )
-    # Right diagonal bar
     _add_subdivided_quad_strip(
         bm,
         (0.0, center_bot_y),
@@ -404,17 +505,138 @@ def build_keycap_legend(material: bpy.types.Material) -> bpy.types.Object:
         relief=relief,
     )
 
-    # Weld shared seam vertices and remove internal coplanar seam walls
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
-    internal_faces = [
-        f
-        for f in bm.faces
-        if all(len(e.link_faces) > 2 for e in f.edges)
-    ]
-    if internal_faces:
-        bmesh.ops.delete(bm, geom=internal_faces, context="FACES_ONLY")
+    _weld_and_clean_legend(bm)
+    return finalize_mesh_object("Legend_M", bm, material, smooth_angle_deg=None)
 
-    return finalize_mesh_object("KeycapLegend", bm, material, smooth_angle_deg=None)
+
+def build_legend_u(material: bpy.types.Material) -> bpy.types.Object:
+    """Build crisp geometric industrial 'U' hugging the concave top dish."""
+    bm = bmesh.new()
+
+    half_w = 0.25
+    half_h = 0.27
+    stem = 0.105
+    inner_x = half_w - stem
+    arc_y = -0.04
+    embed = 0.018
+    relief = 0.018
+
+    _add_subdivided_quad_strip(
+        bm,
+        (-half_w, arc_y),
+        (-inner_x, arc_y),
+        (-inner_x, half_h),
+        (-half_w, half_h),
+        nx=2,
+        ny=3,
+        embed=embed,
+        relief=relief,
+    )
+    _add_subdivided_quad_strip(
+        bm,
+        (inner_x, arc_y),
+        (half_w, arc_y),
+        (half_w, half_h),
+        (inner_x, half_h),
+        nx=2,
+        ny=3,
+        embed=embed,
+        relief=relief,
+    )
+    _add_arc_strip(
+        bm,
+        cx=0.0,
+        cy=arc_y,
+        rx_in=inner_x,
+        ry_in=0.125,
+        rx_out=half_w,
+        ry_out=0.23,
+        angle_start=math.pi,
+        angle_end=2.0 * math.pi,
+        segments=16,
+        embed=embed,
+        relief=relief,
+        closed=False,
+        power=2.0,
+    )
+
+    _weld_and_clean_legend(bm)
+    return finalize_mesh_object("Legend_U", bm, material, smooth_angle_deg=None)
+
+
+def build_legend_l(material: bpy.types.Material) -> bpy.types.Object:
+    """Build crisp geometric industrial 'L' hugging the concave top dish."""
+    bm = bmesh.new()
+
+    x_left = -0.21
+    x_right = 0.23
+    half_h = 0.27
+    stem = 0.105
+    embed = 0.018
+    relief = 0.018
+
+    _add_subdivided_quad_strip(
+        bm,
+        (x_left, -half_h),
+        (x_left + stem, -half_h),
+        (x_left + stem, half_h),
+        (x_left, half_h),
+        nx=2,
+        ny=4,
+        embed=embed,
+        relief=relief,
+    )
+    _add_subdivided_quad_strip(
+        bm,
+        (x_left + stem, -half_h),
+        (x_right, -half_h),
+        (x_right, -half_h + stem),
+        (x_left + stem, -half_h + stem),
+        nx=3,
+        ny=2,
+        embed=embed,
+        relief=relief,
+    )
+
+    _weld_and_clean_legend(bm)
+    return finalize_mesh_object("Legend_L", bm, material, smooth_angle_deg=None)
+
+
+def build_legend_odot(material: bpy.types.Material) -> bpy.types.Object:
+    """Build crisp geometric industrial 'O.' optically centered on the dish."""
+    bm = bmesh.new()
+
+    embed = 0.018
+    relief = 0.018
+
+    _add_arc_strip(
+        bm,
+        cx=-0.085,
+        cy=0.0,
+        rx_in=0.132,
+        ry_in=0.165,
+        rx_out=0.235,
+        ry_out=0.27,
+        angle_start=0.0,
+        angle_end=2.0 * math.pi,
+        segments=24,
+        embed=embed,
+        relief=relief,
+        closed=True,
+        power=2.6,
+    )
+    _add_disc_relief(
+        bm,
+        cx=0.265,
+        cy=-0.205,
+        radius=0.062,
+        segments=12,
+        embed=embed,
+        relief=relief,
+    )
+
+    _weld_and_clean_legend(bm)
+    return finalize_mesh_object("Legend_ODot", bm, material, smooth_angle_deg=None)
 
 
 def count_triangles(obj: bpy.types.Object) -> int:
@@ -452,7 +674,10 @@ def main() -> None:
     objs = [
         build_keycap_base(mat_base),
         build_keycap_cap(mat_cap),
-        build_keycap_legend(mat_legend),
+        build_legend_m(mat_legend),
+        build_legend_u(mat_legend),
+        build_legend_l(mat_legend),
+        build_legend_odot(mat_legend),
     ]
 
     bpy.ops.object.select_all(action="DESELECT")

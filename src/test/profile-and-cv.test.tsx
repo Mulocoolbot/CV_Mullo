@@ -11,6 +11,7 @@ import ExperiencePage, {
 import { metadata } from "@/app/layout";
 import HomePage from "@/app/page";
 import { AchievementsBlock } from "@/components/AchievementsBlock";
+import { EditorialTimelineBlock } from "@/components/EditorialTimelineBlock";
 import { SiteShell } from "@/components/SiteShell";
 import { achievementsData } from "@/data/experience";
 import { profileData } from "@/data/profile";
@@ -374,61 +375,146 @@ describe("Profile, Capabilities, Experience, Achievements, ATS CV & 3D Suite", (
     expect(screen.queryByTestId("ats-resume-modal")).not.toBeInTheDocument();
   });
 
-  it("validates exported Blender keycap GLB, removes legacy wireframe module, and drives tactile HeroKeycap3D interactions", () => {
-    const glbPath = path.join(process.cwd(), "public/models/mullo-keycap.glb");
+  it("validates exported Blender keycap kit GLB, removes legacy artifacts, and drives asymmetric M-U-L-L-O. TactileKeycapScene choreography", () => {
+    const glbPath = path.join(
+      process.cwd(),
+      "public/models/mullo-keycap-kit.glb"
+    );
     expect(fs.existsSync(glbPath)).toBe(true);
     const glbBytes = fs.readFileSync(glbPath);
     expect(glbBytes.subarray(0, 4).toString("utf8")).toBe("glTF");
     expect(glbBytes.length).toBeLessThan(150 * 1024);
 
+    const jsonChunkLength = glbBytes.readUInt32LE(12);
+    const glbJson = JSON.parse(
+      glbBytes.subarray(20, 20 + jsonChunkLength).toString("utf8")
+    ) as { meshes?: Array<{ name?: string }> };
+    const meshNames = (glbJson.meshes ?? []).map((mesh) => mesh.name);
+    for (const requiredMesh of [
+      "KeycapBase",
+      "KeycapCap",
+      "Legend_M",
+      "Legend_U",
+      "Legend_L",
+      "Legend_ODot",
+    ]) {
+      expect(meshNames).toContain(requiredMesh);
+    }
+
+    expect(
+      fs.existsSync(path.join(process.cwd(), "public/models/mullo-keycap.glb"))
+    ).toBe(false);
+    expect(
+      fs.existsSync(path.join(process.cwd(), "src/components/HeroKeycap3D.tsx"))
+    ).toBe(false);
     expect(
       fs.existsSync(
-        path.join(process.cwd(), "src/components", ["Wireframe", "Sculptures3D.tsx"].join(""))
+        path.join(
+          process.cwd(),
+          "src/components",
+          ["Wireframe", "Sculptures3D.tsx"].join("")
+        )
       )
     ).toBe(false);
 
     vi.useFakeTimers();
-    renderWithShell(<HomePage />, "/");
+    const { unmount } = renderWithShell(<HomePage />, "/");
 
-    const stage = screen.getByTestId("card-3d-canvas");
-    expect(stage).toHaveAttribute("data-theme-mode", "light");
-    expect(stage).toHaveAttribute("data-pressed", "false");
+    const heroScene = screen.getByTestId("hero-keycap-scene");
+    expect(heroScene).toHaveAttribute("data-variant", "hero");
+    expect(heroScene).toHaveAttribute("data-keys", "M,U,L,L,O.");
+    expect(heroScene).toHaveAttribute("data-theme-mode", "light");
+    expect(heroScene).toHaveAttribute("data-pressed", "false");
+
+    expect(screen.getByTestId("work-keycap-scene")).toHaveAttribute(
+      "data-keys",
+      "M"
+    );
+    expect(screen.getByTestId("capabilities-keycap-scene")).toHaveAttribute(
+      "data-keys",
+      "U"
+    );
+    expect(screen.getByTestId("experience-keycap-scene")).toHaveAttribute(
+      "data-keys",
+      "L,L"
+    );
+    const contactScene = screen.getByTestId("contact-keycap-scene");
+    expect(contactScene).toHaveAttribute("data-keys", "O.");
+
     expect(screen.getByTestId("keycap-hint")).toHaveTextContent(
-      "Klik atau tekan"
+      "Klik tombol atau ketik M U L L O"
     );
 
     fireEvent.click(screen.getByTestId("btn-theme-toggle"));
-    expect(stage).toHaveAttribute("data-theme-mode", "dark");
+    expect(heroScene).toHaveAttribute("data-theme-mode", "dark");
+    expect(contactScene).toHaveAttribute("data-theme-mode", "dark");
 
     fireEvent.click(screen.getByTestId("btn-lang-toggle"));
     expect(screen.getByTestId("keycap-hint")).toHaveTextContent(
-      "Click or press"
+      "Click keys or type M U L L O"
     );
 
-    fireEvent.click(stage);
-    expect(stage).toHaveAttribute("data-pressed", "true");
+    fireEvent.click(heroScene);
+    expect(heroScene).toHaveAttribute("data-pressed", "true");
+    expect(heroScene).toHaveAttribute("data-pressed-keys", "M");
     act(() => {
       vi.advanceTimersByTime(250);
     });
-    expect(stage).toHaveAttribute("data-pressed", "false");
+    expect(heroScene).toHaveAttribute("data-pressed", "false");
 
-    fireEvent.keyDown(window, { key: "m" });
-    expect(stage).toHaveAttribute("data-pressed", "true");
-    act(() => {
-      vi.advanceTimersByTime(250);
-    });
-    expect(stage).toHaveAttribute("data-pressed", "false");
-
-    fireEvent.keyDown(window, { key: "M" });
-    expect(stage).toHaveAttribute("data-pressed", "true");
-    act(() => {
-      vi.advanceTimersByTime(250);
-    });
-    expect(stage).toHaveAttribute("data-pressed", "false");
+    for (const [keyChar, expectedLegend] of [
+      ["m", "M"],
+      ["u", "U"],
+      ["l", "L"],
+      ["L", "L"],
+      ["o", "O."],
+    ] as const) {
+      fireEvent.keyDown(window, { key: keyChar });
+      expect(heroScene).toHaveAttribute("data-pressed", "true");
+      expect(heroScene).toHaveAttribute("data-pressed-keys", expectedLegend);
+      act(() => {
+        vi.advanceTimersByTime(250);
+      });
+      expect(heroScene).toHaveAttribute("data-pressed", "false");
+    }
 
     const nameInput = screen.getByTestId("input-client-name");
     fireEvent.keyDown(nameInput, { key: "m" });
-    expect(stage).toHaveAttribute("data-pressed", "false");
+    expect(heroScene).toHaveAttribute("data-pressed", "false");
+
+    expect(document.activeElement).not.toBe(nameInput);
+    fireEvent.click(contactScene);
+    expect(contactScene).toHaveAttribute("data-pressed", "true");
+    expect(document.activeElement).toBe(nameInput);
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    unmount();
+
+    render(
+      <PreferencesProvider>
+        <EditorialTimelineBlock
+          variant="full"
+          achievements={[
+            {
+              id: "future-award",
+              title: { id: "Penghargaan Uji", en: "Test Award" },
+              issuer: "Test Issuer",
+              year: "2026",
+              summary: { id: "Ringkasan uji.", en: "Test summary." },
+            },
+          ]}
+        />
+      </PreferencesProvider>
+    );
+    expect(screen.getByTestId("experience-keycap-scene")).toHaveAttribute(
+      "data-keys",
+      "L"
+    );
+    expect(screen.getByTestId("achievements-keycap-scene")).toHaveAttribute(
+      "data-keys",
+      "L"
+    );
   });
 
   it("verifies metadata, active asset paths, removed orphan assets, and GitHub Pages workflow", () => {

@@ -14,6 +14,7 @@ import { ProjectCaseStudyModal } from "@/components/ProjectCaseStudyModal";
 import { ProjectCardDownloadButton } from "@/components/ProjectDownloadControls";
 import { ProjectCardThumbnail } from "@/components/ProjectCardThumbnail";
 import { ProjectsIndexTable } from "@/components/ProjectsIndexTable";
+import { TactileKeycapScene } from "@/components/TactileKeycapScene";
 import { projectCategories, projectsData } from "@/data/projects";
 import { themeTokens, usePreferences } from "@/hooks/usePreferences";
 import type { ProjectCategory, ProjectItem } from "@/types/cv";
@@ -128,8 +129,8 @@ export function PortfolioSection({
       <span id="projects" className="block scroll-mt-24" aria-hidden="true" />
 
       <div className={`border-t pt-14 md:pt-20 pb-10 space-y-8 ${gridBorder}`}>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-3">
+        <div className="flex items-start justify-between gap-4 sm:items-end">
+          <div className="space-y-3 min-w-0">
             <p
               className={`font-mono text-xs uppercase tracking-[0.14em] ${tokens.textMuted}`}
             >
@@ -157,94 +158,107 @@ export function PortfolioSection({
             )}
           </div>
 
-          {!isArchive ? (
-            <p
-              className={`max-w-[44ch] text-[15px] leading-relaxed ${tokens.textMuted}`}
-            >
-              {lang === "id"
-                ? `${displayedProjects.length} proyek unggulan pilihan dari total ${projectsData.length} karya produksi & eksperimen R&D.`
-                : `${displayedProjects.length} featured highlights from ${projectsData.length} shipped products and R&D builds.`}
-            </p>
-          ) : (
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-              <div
-                role="group"
-                aria-label={
-                  lang === "id"
-                    ? "Filter kategori proyek"
-                    : "Project category filter"
-                }
-                className="flex flex-wrap gap-2 items-center"
-              >
-                {projectCategories.map((cat) => {
-                  const isActive = activeCategory === cat.id;
-                  const count = getCategoryCount(cat.id);
+          <TactileKeycapScene
+            keys={["M"]}
+            variant="section"
+            baseRotation={[0.36, -0.34, 0.04]}
+            testId="work-keycap-scene"
+            className="h-20 w-20 sm:h-24 sm:w-24 shrink-0"
+            ariaLabel={
+              lang === "id"
+                ? "Keycap 3D huruf M untuk bagian Karya"
+                : "Interactive 3D keycap M for Work section"
+            }
+          />
+        </div>
 
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      data-testid={`filter-tab-${cat.id}`}
-                      aria-pressed={isActive}
-                      onClick={() => setActiveCategory(cat.id)}
-                      className={`inline-flex min-h-[38px] items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
-                        isActive
-                          ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
-                          : `border ${gridBorder} ${tokens.textMuted} hover:border-[#121311]/40 dark:hover:border-[#F4F3EF]/40`
+        {!isArchive ? (
+          <p
+            className={`max-w-[52ch] text-[15px] leading-relaxed ${tokens.textMuted}`}
+          >
+            {lang === "id"
+              ? `${displayedProjects.length} proyek unggulan pilihan dari total ${projectsData.length} karya produksi & eksperimen R&D.`
+              : `${displayedProjects.length} featured highlights from ${projectsData.length} shipped products and R&D builds.`}
+          </p>
+        ) : (
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div
+              role="group"
+              aria-label={
+                lang === "id"
+                  ? "Filter kategori proyek"
+                  : "Project category filter"
+              }
+              className="flex flex-wrap gap-2 items-center"
+            >
+              {projectCategories.map((cat) => {
+                const isActive = activeCategory === cat.id;
+                const count = getCategoryCount(cat.id);
+
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    data-testid={`filter-tab-${cat.id}`}
+                    aria-pressed={isActive}
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`inline-flex min-h-[38px] items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                      isActive
+                        ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
+                        : `border ${gridBorder} ${tokens.textMuted} hover:border-[#121311]/40 dark:hover:border-[#F4F3EF]/40`
+                    }`}
+                  >
+                    <span>{cat.label[lang]}</span>
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        isActive ? "opacity-75" : "opacity-60"
                       }`}
                     >
-                      <span>{cat.label[lang]}</span>
-                      <span
-                        className={`font-mono text-[11px] tabular-nums ${
-                          isActive ? "opacity-75" : "opacity-60"
-                        }`}
-                      >
-                        {count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div
-                role="group"
-                aria-label={
-                  lang === "id" ? "Mode tampilan proyek" : "Project view mode"
-                }
-                className={`inline-flex w-fit items-center rounded-full border p-0.5 ${gridBorder}`}
-              >
-                <button
-                  type="button"
-                  data-testid="view-mode-cards"
-                  aria-pressed={viewMode === "cards"}
-                  onClick={() => setViewMode("cards")}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-medium transition-all duration-150 ${
-                    viewMode === "cards"
-                      ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
-                      : `${tokens.textMuted} hover:text-[#121311] dark:hover:text-[#F4F3EF]`
-                  }`}
-                >
-                  <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Cards</span>
-                </button>
-                <button
-                  type="button"
-                  data-testid="view-mode-table"
-                  aria-pressed={viewMode === "table"}
-                  onClick={() => setViewMode("table")}
-                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-medium transition-all duration-150 ${
-                    viewMode === "table"
-                      ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
-                      : `${tokens.textMuted} hover:text-[#121311] dark:hover:text-[#F4F3EF]`
-                  }`}
-                >
-                  <Table2 aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Index Table</span>
-                </button>
-              </div>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          )}
-        </div>
+
+            <div
+              role="group"
+              aria-label={
+                lang === "id" ? "Mode tampilan proyek" : "Project view mode"
+              }
+              className={`inline-flex w-fit items-center rounded-full border p-0.5 ${gridBorder}`}
+            >
+              <button
+                type="button"
+                data-testid="view-mode-cards"
+                aria-pressed={viewMode === "cards"}
+                onClick={() => setViewMode("cards")}
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-medium transition-all duration-150 ${
+                  viewMode === "cards"
+                    ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
+                    : `${tokens.textMuted} hover:text-[#121311] dark:hover:text-[#F4F3EF]`
+                }`}
+              >
+                <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Cards</span>
+              </button>
+              <button
+                type="button"
+                data-testid="view-mode-table"
+                aria-pressed={viewMode === "table"}
+                onClick={() => setViewMode("table")}
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-medium transition-all duration-150 ${
+                  viewMode === "table"
+                    ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
+                    : `${tokens.textMuted} hover:text-[#121311] dark:hover:text-[#F4F3EF]`
+                }`}
+              >
+                <Table2 aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Index Table</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {isArchive && viewMode === "table" ? (
