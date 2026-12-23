@@ -4,7 +4,16 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
 import { projectCategories, projectsData } from "@/data/projects";
+import { PreferencesProvider } from "@/hooks/usePreferences";
 import { getAssetPath } from "@/utils/assetPath";
+
+function renderHomePage() {
+  return render(
+    <PreferencesProvider>
+      <HomePage />
+    </PreferencesProvider>
+  );
+}
 
 vi.mock("@react-three/fiber", () => ({
   Canvas: () => <div data-testid="r3f-canvas-mock" />,
@@ -90,7 +99,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
       "3d-porto-web",
     ]);
 
-    render(<HomePage />);
+    renderHomePage();
 
     const filterGroup = screen.getByRole("group", {
       name: /Filter kategori proyek/i,
@@ -118,7 +127,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
   });
 
   it("partitions projects accurately across the 4 category filter tabs", () => {
-    render(<HomePage />);
+    renderHomePage();
 
     fireEvent.click(screen.getByTestId("filter-tab-mobile"));
     expect(
@@ -164,7 +173,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
   });
 
   it("validates all active project screenshots exist as real PNGs with matching ID/EN captions", () => {
-    render(<HomePage />);
+    renderHomePage();
 
     for (const project of projectsData) {
       expect(project.screenshots.length).toBeGreaterThanOrEqual(1);
@@ -189,7 +198,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
   });
 
   it("displays official logo-first thumbnails with contrast surfaces, basePath safety, and screenshot fallback", () => {
-    render(<HomePage />);
+    renderHomePage();
 
     for (const item of LOGO_PROJECT_CASES) {
       const project = projectsData.find((p) => p.id === item.id);
@@ -256,7 +265,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
       expect("releaseUrl" in record).toBe(false);
     }
 
-    render(<HomePage />);
+    renderHomePage();
 
     const assertNoRepoLinksInPortfolio = () => {
       const repoHrefPattern =
@@ -312,7 +321,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
   });
 
   it("balances card and modal footer action grids across 1-action and 2-action projects", () => {
-    render(<HomePage />);
+    renderHomePage();
 
     for (const id of [
       "mfit-gym-tracker",
@@ -377,7 +386,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
   });
 
   it("supports card 3D perspective tilt, modal carousel, thumbnail clicks, keyboard navigation, and layered Escape lightbox", () => {
-    render(<HomePage />);
+    renderHomePage();
 
     const card = screen.getByTestId("project-card-mfit-gym-tracker");
     fireEvent.mouseMove(card, { clientX: 120, clientY: 80 });

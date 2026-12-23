@@ -90,7 +90,7 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
       aria-label={
         lang === "id" ? "Pratinjau CV ATS-Friendly" : "ATS-Friendly CV Preview"
       }
-      className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm sm:p-6 print:static print:overflow-visible print:bg-white print:p-0"
+      className="fixed inset-0 z-[80] flex flex-col items-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm sm:p-6 print:static print:overflow-visible print:bg-white print:p-0"
     >
       <div
         className={`w-full max-w-4xl space-y-4 rounded-3xl border p-4 shadow-2xl sm:p-6 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none ${

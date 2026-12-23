@@ -7,7 +7,16 @@ import {
   contactConfig,
   openToOpportunities,
 } from "@/data/services";
+import { PreferencesProvider } from "@/hooks/usePreferences";
 import { GMAIL_API_ENDPOINT } from "@/utils/gmailService";
+
+function renderHomePage() {
+  return render(
+    <PreferencesProvider>
+      <HomePage />
+    </PreferencesProvider>
+  );
+}
 
 vi.mock("@react-three/fiber", () => ({
   Canvas: () => <div data-testid="r3f-canvas-mock" />,
@@ -73,7 +82,7 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
       .spyOn(Lenis.prototype, "scrollTo")
       .mockImplementation(() => {});
 
-    render(<HomePage />);
+    renderHomePage();
 
     expect(screen.queryByTestId("services-catalog-block")).toBeNull();
     expect(screen.queryByTestId("primary-packages-grid")).toBeNull();
@@ -127,11 +136,11 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
     }
 
     fireEvent.click(screen.getByTestId("btn-back-to-top"));
-    expect(lenisScrollSpy).toHaveBeenCalledWith(0);
+    expect(lenisScrollSpy).toHaveBeenCalledWith(0, { force: true });
   });
 
   it("validates contact form, builds WhatsApp/Gmail links, and dispatches Gmail API inquiry", async () => {
-    render(<HomePage />);
+    renderHomePage();
 
     fireEvent.click(screen.getByTestId("btn-send-gmail-api"));
     await waitFor(() => {
@@ -188,7 +197,7 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
   });
 
   it("initializes light theme, floating navbar, expressive menu overlay, and persists language/theme in localStorage", () => {
-    render(<HomePage />);
+    renderHomePage();
 
     expect(screen.getByTestId("theme-container")).toHaveClass("bg-[#F4F3EF]");
     expect(screen.getByTestId("top-navbar")).toBeInTheDocument();
@@ -268,7 +277,7 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
   });
 
   it("omits custom cursor and full-page globe, adds data-lenis-prevent on modals, and skips Lenis on reduced motion", () => {
-    const { unmount } = render(<HomePage />);
+    const { unmount } = renderHomePage();
 
     expect(screen.queryByTestId("custom-cursor")).not.toBeInTheDocument();
     expect(screen.queryByTestId("meridian-globe-bg")).not.toBeInTheDocument();
@@ -327,7 +336,7 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
       value: 375,
     });
 
-    render(<HomePage />);
+    renderHomePage();
     expect(screen.getByTestId("card-3d-canvas")).toHaveAttribute(
       "data-mobile-optimized",
       "true"
@@ -341,5 +350,42 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
       "data-mobile-optimized",
       "false"
     );
+  });
+
+  it("portals menu overlay into document.body with consistent z-index hierarchy, closes on item click, and invokes scrollTo", async () => {
+    const lenisScrollSpy = vi
+      .spyOn(Lenis.prototype, "scrollTo")
+      .mockImplementation(() => {});
+
+    renderHomePage();
+
+    const menuButton = screen.getByTestId("btn-menu-toggle");
+    const topNavbar = screen.getByTestId("top-navbar");
+    expect(topNavbar).toHaveClass("z-[70]");
+
+    fireEvent.click(menuButton);
+    const overlay = screen.getByTestId("menu-overlay");
+    expect(overlay.parentElement).toBe(document.body);
+    expect(overlay).toHaveClass("z-[60]");
+    expect(overlay).toHaveClass("pointer-events-auto");
+
+    const projectsTarget = document.querySelector("#projects");
+    expect(projectsTarget).not.toBeNull();
+
+    fireEvent.click(screen.getByTestId("nav-link-work"));
+    expect(screen.queryByTestId("menu-overlay")).not.toBeInTheDocument();
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+
+    await waitFor(() => {
+      expect(lenisScrollSpy).toHaveBeenCalledWith(projectsTarget, {
+        offset: -72,
+        force: true,
+      });
+    });
+
+    fireEvent.click(screen.getByTestId("btn-nav-cv"));
+    const cvModal = screen.getByTestId("ats-resume-modal");
+    expect(cvModal.parentElement).toBe(document.body);
+    expect(cvModal).toHaveClass("z-[80]");
   });
 });

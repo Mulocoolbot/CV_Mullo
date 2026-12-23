@@ -6,7 +6,16 @@ import { metadata } from "@/app/layout";
 import HomePage from "@/app/page";
 import { profileData } from "@/data/profile";
 import { projectsData } from "@/data/projects";
+import { PreferencesProvider } from "@/hooks/usePreferences";
 import { getAssetPath } from "@/utils/assetPath";
+
+function renderHomePage() {
+  return render(
+    <PreferencesProvider>
+      <HomePage />
+    </PreferencesProvider>
+  );
+}
 
 vi.mock("next/font/google", () => ({
   Geist: () => ({ variable: "--font-geist-sans" }),
@@ -39,7 +48,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
   });
 
   it("renders editorial hero identity, avatar, core stack marquee, and switches copy across ID and EN", () => {
-    render(<HomePage />);
+    renderHomePage();
 
     expect(screen.getByText("Ahmad Mulia Saputra")).toBeInTheDocument();
     expect(
@@ -64,7 +73,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
 
   it("rotates hero role label every 2800ms", () => {
     vi.useFakeTimers();
-    render(<HomePage />);
+    renderHomePage();
 
     expect(screen.getByTestId("active-role")).toHaveTextContent(
       "Full Stack Developer"
@@ -86,7 +95,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
   });
 
   it("renders numbered capabilities 01-05 with Seen in links, opens linked project case study, filters editorial timeline, and translates to EN", () => {
-    render(<HomePage />);
+    renderHomePage();
 
     const capabilitiesBlock = screen.getByTestId("capabilities-block");
     expect(capabilitiesBlock).toHaveAttribute("id", "experience");
@@ -192,7 +201,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
   });
 
   it("opens dynamic ATS resume modal with avatar, bilingual education, grouped skills, and 5 active projects", () => {
-    render(<HomePage />);
+    renderHomePage();
 
     fireEvent.click(screen.getByTestId("btn-download-cv"));
     expect(screen.getByTestId("cv-pending-banner")).toBeInTheDocument();
@@ -283,7 +292,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     ).toBe(false);
 
     vi.useFakeTimers();
-    render(<HomePage />);
+    renderHomePage();
 
     const stage = screen.getByTestId("card-3d-canvas");
     expect(stage).toHaveAttribute("data-theme-mode", "light");

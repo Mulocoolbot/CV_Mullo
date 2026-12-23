@@ -6,6 +6,15 @@ import {
   parseGithubReleasePayload,
   resetReleaseRequestCache,
 } from "@/hooks/useMfitRelease";
+import { PreferencesProvider } from "@/hooks/usePreferences";
+
+function renderHomePage() {
+  return render(
+    <PreferencesProvider>
+      <HomePage />
+    </PreferencesProvider>
+  );
+}
 
 vi.mock("@react-three/fiber", () => ({
   Canvas: () => <div data-testid="r3f-canvas-mock" />,
@@ -116,7 +125,7 @@ describe("MFit Release & Auto-Download Suite", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<HomePage />);
+    renderHomePage();
 
     await waitFor(() => {
       expect(
@@ -178,7 +187,7 @@ describe("MFit Release & Auto-Download Suite", () => {
       });
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<HomePage />);
+    renderHomePage();
 
     fireEvent.click(screen.getByTestId("btn-case-study-mfit-gym-tracker"));
 
@@ -216,7 +225,7 @@ describe("MFit Release & Auto-Download Suite", () => {
       vi.fn().mockResolvedValue({ ok: false, status: 503 })
     );
 
-    render(<HomePage />);
+    renderHomePage();
 
     expect(
       screen.getByTestId("btn-download-mfit-gym-tracker")
@@ -251,7 +260,7 @@ describe("MFit Release & Auto-Download Suite", () => {
       vi.fn().mockResolvedValue({ ok: false, status: 503 })
     );
 
-    render(<HomePage />);
+    renderHomePage();
 
     for (const expectedTheme of ["light", "dark"] as const) {
       const container = screen.getByTestId("theme-container");

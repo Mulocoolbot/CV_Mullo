@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, FileText } from "lucide-react";
 import { useScrollLock } from "@/components/SmoothScrollProvider";
@@ -78,7 +79,7 @@ export function NavbarMenuOverlay({
   const shouldReduceMotion = useReducedMotion();
   useScrollLock(true);
 
-  return (
+  const overlayContent = (
     <motion.div
       id="editorial-menu-overlay"
       data-testid="menu-overlay"
@@ -87,7 +88,7 @@ export function NavbarMenuOverlay({
       initial={shouldReduceMotion ? false : { opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#F4F3EF] px-5 pt-24 pb-8 text-[#121311] dark:bg-[#10110F] dark:text-[#F4F3EF] sm:px-8 print:hidden"
+      className="fixed inset-0 z-[60] pointer-events-auto flex flex-col justify-between overflow-y-auto bg-[#F4F3EF] px-5 pt-24 pb-8 text-[#121311] dark:bg-[#10110F] dark:text-[#F4F3EF] sm:px-8 print:hidden"
     >
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-12">
         <nav
@@ -164,4 +165,10 @@ export function NavbarMenuOverlay({
       </div>
     </motion.div>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(overlayContent, document.body);
+  }
+
+  return overlayContent;
 }

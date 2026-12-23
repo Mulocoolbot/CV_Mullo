@@ -56,22 +56,25 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     const lenis = lenisRef.current;
     if (lenis) {
       if (target === "#") {
-        lenis.scrollTo(0);
-      } else {
-        lenis.scrollTo(target, { offset: -72 });
+        lenis.scrollTo(0, { force: true });
+        return;
       }
+      if (typeof target === "string") {
+        const element = document.querySelector(target);
+        if (element) {
+          lenis.scrollTo(element, { offset: -72, force: true });
+        }
+        return;
+      }
+      lenis.scrollTo(target, { offset: -72, force: true });
       return;
     }
-    const element =
-      typeof target === "string"
-        ? target === "#"
-          ? null
-          : document.querySelector(target)
-        : target;
     if (target === "#") {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    const element =
+      typeof target === "string" ? document.querySelector(target) : target;
     if (element && typeof element.scrollIntoView === "function") {
       element.scrollIntoView({ behavior: "smooth" });
     }

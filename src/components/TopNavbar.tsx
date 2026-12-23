@@ -16,6 +16,7 @@ export function TopNavbar() {
   const { lang, theme, toggleLanguage, toggleTheme } = usePreferences();
   const { scrollTo } = useSmoothScroll();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const navScrollRafRef = useRef<number | null>(null);
   const [activeSection, setActiveSection] = useState<string>("hero");
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
@@ -68,17 +69,35 @@ export function TopNavbar() {
     };
   }, [isMenuOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (navScrollRafRef.current !== null) {
+        window.cancelAnimationFrame(navScrollRafRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleScrollTo = (target: string) => {
+    if (navScrollRafRef.current !== null) {
+      window.cancelAnimationFrame(navScrollRafRef.current);
+    }
+    navScrollRafRef.current = window.requestAnimationFrame(() => {
+      navScrollRafRef.current = null;
+      scrollTo(target);
+    });
+  };
+
   const handleNavigate = (item: NavMenuItem) => {
     setActiveSection(item.id);
     setIsMenuOpen(false);
-    scrollTo(item.href);
+    scheduleScrollTo(item.href);
   };
 
   const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     setActiveSection("hero");
     setIsMenuOpen(false);
-    scrollTo("#");
+    scheduleScrollTo("#");
   };
 
   const handleOpenCvFromOverlay = () => {
@@ -95,7 +114,7 @@ export function TopNavbar() {
     <>
       <header
         data-testid="top-navbar"
-        className={`fixed inset-x-0 top-0 z-50 w-full transition-colors duration-200 print:hidden ${barSurface}`}
+        className={`fixed inset-x-0 top-0 z-[70] w-full transition-colors duration-200 print:hidden ${barSurface}`}
       >
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8">
           <div className="flex items-center gap-4 min-w-0">
