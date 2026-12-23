@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
+import { SiteShell } from "@/components/SiteShell";
 import { projectsData } from "@/data/projects";
 import {
   parseGithubReleasePayload,
@@ -11,7 +12,9 @@ import { PreferencesProvider } from "@/hooks/usePreferences";
 function renderHomePage() {
   return render(
     <PreferencesProvider>
-      <HomePage />
+      <SiteShell>
+        <HomePage />
+      </SiteShell>
     </PreferencesProvider>
   );
 }

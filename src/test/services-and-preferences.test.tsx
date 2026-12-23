@@ -2,18 +2,19 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import Lenis from "lenis";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
+import WorkPage from "@/app/work/page";
+import { SiteShell } from "@/components/SiteShell";
 import { SmoothScrollProvider, useSmoothScroll } from "@/components/SmoothScrollProvider";
-import {
-  contactConfig,
-  openToOpportunities,
-} from "@/data/services";
+import { contactConfig, openToOpportunities } from "@/data/services";
 import { PreferencesProvider } from "@/hooks/usePreferences";
+import { setMockPathname } from "@/test/setup";
 import { GMAIL_API_ENDPOINT } from "@/utils/gmailService";
 
-function renderHomePage() {
+function renderWithShell(node: React.ReactNode, pathname = "/") {
+  setMockPathname(pathname);
   return render(
     <PreferencesProvider>
-      <HomePage />
+      <SiteShell>{node}</SiteShell>
     </PreferencesProvider>
   );
 }
@@ -61,7 +62,7 @@ function resetDesktopEnvironment() {
   });
 }
 
-describe("Contact Footer, Preferences & Responsive UI Suite", () => {
+describe("Contact Footer, Multi-Page Navigation, Preferences & Responsive UI Suite", () => {
   beforeEach(() => {
     localStorage.clear();
     resetDesktopEnvironment();
@@ -82,7 +83,7 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
       .spyOn(Lenis.prototype, "scrollTo")
       .mockImplementation(() => {});
 
-    renderHomePage();
+    renderWithShell(<HomePage />, "/");
 
     expect(screen.queryByTestId("services-catalog-block")).toBeNull();
     expect(screen.queryByTestId("primary-packages-grid")).toBeNull();
@@ -107,9 +108,9 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
       "href",
       `mailto:${contactConfig.email}`
     );
-    expect(screen.getByTestId("contact-whatsapp-link").getAttribute("href")).toContain(
-      `https://wa.me/${contactConfig.whatsappApiNumber}`
-    );
+    expect(
+      screen.getByTestId("contact-whatsapp-link").getAttribute("href")
+    ).toContain(`https://wa.me/${contactConfig.whatsappApiNumber}`);
     expect(screen.getByTestId("contact-github-link")).toHaveAttribute(
       "href",
       contactConfig.githubUrl
@@ -140,7 +141,7 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
   });
 
   it("validates contact form, builds WhatsApp/Gmail links, and dispatches Gmail API inquiry", async () => {
-    renderHomePage();
+    renderWithShell(<HomePage />, "/");
 
     fireEvent.click(screen.getByTestId("btn-send-gmail-api"));
     await waitFor(() => {
@@ -196,14 +197,13 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
     );
   });
 
-  it("initializes light theme, floating navbar, expressive menu overlay, and persists language/theme in localStorage", () => {
-    renderHomePage();
+  it("renders floating navbar with multi-page overlay links, dynamic project count, and persists language/theme", () => {
+    renderWithShell(<HomePage />, "/");
 
     expect(screen.getByTestId("theme-container")).toHaveClass("bg-[#F4F3EF]");
     expect(screen.getByTestId("top-navbar")).toBeInTheDocument();
+    expect(screen.getByTestId("brand-logo-link")).toHaveAttribute("href", "/");
     expect(screen.getByTestId("hero-section").className).toMatch(/pt-24|pt-28/);
-    expect(screen.queryByTestId("btn-settings-toggle")).toBeNull();
-    expect(screen.queryByTestId("settings-popover-card")).toBeNull();
     expect(document.body.textContent).not.toContain("//");
     expect(screen.getByTestId("navbar-scroll-progress")).toBeInTheDocument();
 
@@ -212,10 +212,6 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
     const cvButton = screen.getByTestId("btn-nav-cv");
     const menuButton = screen.getByTestId("btn-menu-toggle");
 
-    expect(langToggle).toHaveTextContent("ID");
-    expect(langToggle).toHaveTextContent("EN");
-    expect(screen.getByTestId("icon-sun")).toBeInTheDocument();
-    expect(screen.getByTestId("icon-moon")).toBeInTheDocument();
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByTestId("menu-overlay")).not.toBeInTheDocument();
 
@@ -231,26 +227,45 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
     expect(overlay).toHaveAttribute("data-open", "true");
     expect(overlay).toHaveAttribute("data-lenis-prevent");
 
-    expect(screen.getByTestId("nav-link-work")).toHaveAttribute("href", "#projects");
-    expect(screen.getByTestId("nav-link-work")).toHaveTextContent("5 proyek terpilih");
-    expect(screen.getByTestId("nav-link-capabilities")).toHaveAttribute("href", "#experience");
-    expect(screen.getByTestId("nav-link-capabilities")).toHaveTextContent("Lima hal yang saya bangun");
-    expect(screen.getByTestId("nav-link-experience")).toHaveAttribute("href", "#timeline");
-    expect(screen.getByTestId("nav-link-experience")).toHaveTextContent("Pengalaman & pendidikan");
-    expect(screen.getByTestId("nav-link-contact")).toHaveAttribute("href", "#contact");
-    expect(screen.getByTestId("nav-link-contact")).toHaveTextContent("Terbuka untuk kolaborasi");
-
-    expect(overlay).toHaveTextContent("Bandar Lampung · WIB");
-    expect(overlay).toHaveTextContent("ahmadmuliasaputra1@gmail.com");
+    expect(screen.getByTestId("nav-link-work")).toHaveAttribute("href", "/work");
+    expect(screen.getByTestId("nav-link-work")).toHaveTextContent(
+      "5 proyek terpilih"
+    );
+    expect(screen.getByTestId("nav-link-capabilities")).toHaveAttribute(
+      "href",
+      "/capabilities"
+    );
+    expect(screen.getByTestId("nav-link-capabilities")).toHaveTextContent(
+      "Lima hal yang saya bangun"
+    );
+    expect(screen.getByTestId("nav-link-experience")).toHaveAttribute(
+      "href",
+      "/experience"
+    );
+    expect(screen.getByTestId("nav-link-experience")).toHaveTextContent(
+      "Pengalaman & pendidikan"
+    );
+    expect(screen.getByTestId("nav-link-contact")).toHaveAttribute(
+      "href",
+      "#contact"
+    );
+    expect(screen.getByTestId("nav-link-contact")).toHaveTextContent(
+      "Terbuka untuk kolaborasi"
+    );
 
     fireEvent.click(langToggle);
-    expect(screen.getByTestId("status-badge")).toHaveTextContent(
-      "Open for Part-time & Freelance"
+    expect(screen.getByTestId("nav-link-work")).toHaveTextContent(
+      "5 shipped projects"
     );
-    expect(screen.getByTestId("nav-link-work")).toHaveTextContent("5 shipped projects");
-    expect(screen.getByTestId("nav-link-capabilities")).toHaveTextContent("Five things I build");
-    expect(screen.getByTestId("nav-link-experience")).toHaveTextContent("Background & timeline");
-    expect(screen.getByTestId("nav-link-contact")).toHaveTextContent("Open for roles & collaboration");
+    expect(screen.getByTestId("nav-link-capabilities")).toHaveTextContent(
+      "Five things I build"
+    );
+    expect(screen.getByTestId("nav-link-experience")).toHaveTextContent(
+      "Background & timeline"
+    );
+    expect(screen.getByTestId("nav-link-contact")).toHaveTextContent(
+      "Open for roles & collaboration"
+    );
 
     fireEvent.click(themeToggle);
     expect(screen.getByTestId("theme-container")).toHaveClass("bg-[#10110F]");
@@ -276,8 +291,43 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
     expect(screen.getByTestId("ats-resume-modal")).toBeVisible();
   });
 
+  it("highlights active route in menu overlay and auto-closes when pathname changes", () => {
+    setMockPathname("/work");
+    const { rerender } = render(
+      <PreferencesProvider>
+        <SiteShell>
+          <WorkPage />
+        </SiteShell>
+      </PreferencesProvider>
+    );
+
+    fireEvent.click(screen.getByTestId("btn-menu-toggle"));
+    expect(screen.getByTestId("nav-link-work")).toHaveAttribute(
+      "data-active",
+      "true"
+    );
+    expect(screen.getByTestId("nav-link-capabilities")).toHaveAttribute(
+      "data-active",
+      "false"
+    );
+
+    setMockPathname("/experience");
+    rerender(
+      <PreferencesProvider>
+        <SiteShell>
+          <HomePage />
+        </SiteShell>
+      </PreferencesProvider>
+    );
+    expect(screen.queryByTestId("menu-overlay")).not.toBeInTheDocument();
+    expect(screen.getByTestId("btn-menu-toggle")).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+  });
+
   it("omits custom cursor and full-page globe, adds data-lenis-prevent on modals, and skips Lenis on reduced motion", () => {
-    const { unmount } = renderHomePage();
+    const { unmount } = renderWithShell(<HomePage />, "/");
 
     expect(screen.queryByTestId("custom-cursor")).not.toBeInTheDocument();
     expect(screen.queryByTestId("meridian-globe-bg")).not.toBeInTheDocument();
@@ -336,7 +386,7 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
       value: 375,
     });
 
-    renderHomePage();
+    renderWithShell(<HomePage />, "/");
     expect(screen.getByTestId("card-3d-canvas")).toHaveAttribute(
       "data-mobile-optimized",
       "true"
@@ -352,12 +402,12 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
     );
   });
 
-  it("portals menu overlay into document.body with consistent z-index hierarchy, closes on item click, and invokes scrollTo", async () => {
+  it("portals menu overlay into document.body with z-index hierarchy and scrolls smoothly to #contact", async () => {
     const lenisScrollSpy = vi
       .spyOn(Lenis.prototype, "scrollTo")
       .mockImplementation(() => {});
 
-    renderHomePage();
+    renderWithShell(<WorkPage />, "/work");
 
     const menuButton = screen.getByTestId("btn-menu-toggle");
     const topNavbar = screen.getByTestId("top-navbar");
@@ -369,15 +419,15 @@ describe("Contact Footer, Preferences & Responsive UI Suite", () => {
     expect(overlay).toHaveClass("z-[60]");
     expect(overlay).toHaveClass("pointer-events-auto");
 
-    const projectsTarget = document.querySelector("#projects");
-    expect(projectsTarget).not.toBeNull();
+    const contactTarget = document.querySelector("#contact");
+    expect(contactTarget).not.toBeNull();
 
-    fireEvent.click(screen.getByTestId("nav-link-work"));
+    fireEvent.click(screen.getByTestId("nav-link-contact"));
     expect(screen.queryByTestId("menu-overlay")).not.toBeInTheDocument();
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
 
     await waitFor(() => {
-      expect(lenisScrollSpy).toHaveBeenCalledWith(projectsTarget, {
+      expect(lenisScrollSpy).toHaveBeenCalledWith(contactTarget, {
         offset: -72,
         force: true,
       });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SiteShell } from "@/components/SiteShell";
 import { PreferencesProvider } from "@/hooks/usePreferences";
 import "./globals.css";
 
@@ -42,7 +43,9 @@ export default function RootLayout({
         <meta name="color-scheme" content="light dark" />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <PreferencesProvider>{children}</PreferencesProvider>
+        <PreferencesProvider>
+          <SiteShell>{children}</SiteShell>
+        </PreferencesProvider>
       </body>
     </html>
   );

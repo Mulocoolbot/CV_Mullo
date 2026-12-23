@@ -1,20 +1,40 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
-import { ArrowUpRight, Code2, Globe } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Code2,
+  Globe,
+  LayoutGrid,
+  Table2,
+} from "lucide-react";
 import { ProjectCaseStudyModal } from "@/components/ProjectCaseStudyModal";
 import { ProjectCardDownloadButton } from "@/components/ProjectDownloadControls";
 import { ProjectCardThumbnail } from "@/components/ProjectCardThumbnail";
+import { ProjectsIndexTable } from "@/components/ProjectsIndexTable";
 import { projectCategories, projectsData } from "@/data/projects";
 import { themeTokens, usePreferences } from "@/hooks/usePreferences";
 import type { ProjectCategory, ProjectItem } from "@/types/cv";
 
 export const OPEN_PROJECT_CASE_STUDY_EVENT = "cv:open-project-case-study";
 
-export function PortfolioSection() {
+interface PortfolioSectionProps {
+  variant?: "home" | "archive";
+}
+
+type ArchiveViewMode = "cards" | "table";
+
+export function PortfolioSection({
+  variant = "home",
+}: PortfolioSectionProps) {
   const { lang, theme } = usePreferences();
   const tokens = themeTokens[theme];
+  const isArchive = variant === "archive";
+
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>("all");
+  const [viewMode, setViewMode] = useState<ArchiveViewMode>("cards");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
@@ -78,12 +98,15 @@ export function PortfolioSection() {
     setTiltedCard({ id: projectId, rotateX, rotateY });
   };
 
-  const filteredProjects = useMemo(() => {
+  const displayedProjects = useMemo(() => {
+    if (!isArchive) {
+      return projectsData.filter((project) => project.featured);
+    }
     if (activeCategory === "all") {
       return projectsData;
     }
     return projectsData.filter((project) => project.category === activeCategory);
-  }, [activeCategory]);
+  }, [activeCategory, isArchive]);
 
   const getCategoryCount = (category: ProjectCategory) => {
     if (category === "all") {
@@ -99,6 +122,7 @@ export function PortfolioSection() {
     <section
       id="portfolio-section"
       data-testid="portfolio-section"
+      data-variant={variant}
       className="scroll-mt-20 w-full max-w-7xl mx-auto px-5 sm:px-8 pb-16 md:pb-24 overflow-x-clip"
     >
       <span id="projects" className="block scroll-mt-24" aria-hidden="true" />
@@ -109,180 +133,286 @@ export function PortfolioSection() {
             <p
               className={`font-mono text-xs uppercase tracking-[0.14em] ${tokens.textMuted}`}
             >
-              {lang === "id" ? "01 / KARYA PILIHAN" : "01 / SELECTED WORK"}
+              {isArchive
+                ? lang === "id"
+                  ? "01 / ARSIP PROYEK"
+                  : "01 / PROJECT ARCHIVE"
+                : lang === "id"
+                  ? "01 / KARYA PILIHAN"
+                  : "01 / SELECTED WORK"}
             </p>
-            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-              {lang === "id" ? "Portofolio" : "Selected Projects"}
-            </h2>
+            <h1
+              className={
+                isArchive
+                  ? "text-3xl font-semibold tracking-[-0.03em] sm:text-5xl"
+                  : "hidden"
+              }
+            >
+              {lang === "id" ? "Semua Proyek" : "All Projects"}
+            </h1>
+            {!isArchive && (
+              <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+                {lang === "id" ? "Portofolio" : "Selected Projects"}
+              </h2>
+            )}
           </div>
 
-          <div
-            role="group"
-            aria-label={
-              lang === "id" ? "Filter kategori proyek" : "Project category filter"
-            }
-            className="flex flex-wrap gap-2 items-center"
-          >
-            {projectCategories.map((cat) => {
-              const isActive = activeCategory === cat.id;
-              const count = getCategoryCount(cat.id);
+          {!isArchive ? (
+            <p
+              className={`max-w-[44ch] text-[15px] leading-relaxed ${tokens.textMuted}`}
+            >
+              {lang === "id"
+                ? `${displayedProjects.length} proyek unggulan pilihan dari total ${projectsData.length} karya produksi & eksperimen R&D.`
+                : `${displayedProjects.length} featured highlights from ${projectsData.length} shipped products and R&D builds.`}
+            </p>
+          ) : (
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+              <div
+                role="group"
+                aria-label={
+                  lang === "id"
+                    ? "Filter kategori proyek"
+                    : "Project category filter"
+                }
+                className="flex flex-wrap gap-2 items-center"
+              >
+                {projectCategories.map((cat) => {
+                  const isActive = activeCategory === cat.id;
+                  const count = getCategoryCount(cat.id);
 
-              return (
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      data-testid={`filter-tab-${cat.id}`}
+                      aria-pressed={isActive}
+                      onClick={() => setActiveCategory(cat.id)}
+                      className={`inline-flex min-h-[38px] items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                        isActive
+                          ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
+                          : `border ${gridBorder} ${tokens.textMuted} hover:border-[#121311]/40 dark:hover:border-[#F4F3EF]/40`
+                      }`}
+                    >
+                      <span>{cat.label[lang]}</span>
+                      <span
+                        className={`font-mono text-[11px] tabular-nums ${
+                          isActive ? "opacity-75" : "opacity-60"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label={
+                  lang === "id" ? "Mode tampilan proyek" : "Project view mode"
+                }
+                className={`inline-flex w-fit items-center rounded-full border p-0.5 ${gridBorder}`}
+              >
                 <button
-                  key={cat.id}
                   type="button"
-                  data-testid={`filter-tab-${cat.id}`}
-                  aria-pressed={isActive}
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
-                    isActive
+                  data-testid="view-mode-cards"
+                  aria-pressed={viewMode === "cards"}
+                  onClick={() => setViewMode("cards")}
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-medium transition-all duration-150 ${
+                    viewMode === "cards"
                       ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
-                      : `border ${gridBorder} ${tokens.textMuted} hover:border-[#121311]/40 dark:hover:border-[#F4F3EF]/40`
+                      : `${tokens.textMuted} hover:text-[#121311] dark:hover:text-[#F4F3EF]`
                   }`}
                 >
-                  <span>{cat.label[lang]}</span>
-                  <span
-                    className={`font-mono text-[11px] tabular-nums ${
-                      isActive ? "opacity-75" : "opacity-60"
-                    }`}
-                  >
-                    {count}
-                  </span>
+                  <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Cards</span>
                 </button>
-              );
-            })}
-          </div>
+                <button
+                  type="button"
+                  data-testid="view-mode-table"
+                  aria-pressed={viewMode === "table"}
+                  onClick={() => setViewMode("table")}
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-medium transition-all duration-150 ${
+                    viewMode === "table"
+                      ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
+                      : `${tokens.textMuted} hover:text-[#121311] dark:hover:text-[#F4F3EF]`
+                  }`}
+                >
+                  <Table2 aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Index Table</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 w-full">
-        {filteredProjects.map((project, idx) => {
-          const isFeaturedLead = idx === 0 && filteredProjects.length % 2 === 1;
-          const isTilted = tiltedCard?.id === project.id;
-          const rotateX = isTilted ? tiltedCard.rotateX : 0;
-          const rotateY = isTilted ? tiltedCard.rotateY : 0;
-          const hasDownloadAction = Boolean(project.downloadConfig);
-          const hasDemoAction = Boolean(project.liveDemoUrl);
-          const hasSecondaryAction = hasDownloadAction || hasDemoAction;
-          const actionCount = hasSecondaryAction ? 2 : 1;
-          const actionGridClass = hasDownloadAction
-            ? "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2.5"
-            : hasDemoAction
-              ? "grid grid-cols-2 gap-2.5"
-              : "grid grid-cols-1";
-          const displayIndex = String(idx + 1).padStart(2, "0");
+      {isArchive && viewMode === "table" ? (
+        <ProjectsIndexTable
+          projects={displayedProjects}
+          lang={lang}
+          theme={theme}
+          onSelectProject={setSelectedProject}
+          onResetFilter={() => setActiveCategory("all")}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 w-full">
+          {displayedProjects.map((project, idx) => {
+            const isFeaturedLead =
+              idx === 0 && displayedProjects.length % 2 === 1;
+            const isTilted = tiltedCard?.id === project.id;
+            const rotateX = isTilted ? tiltedCard.rotateX : 0;
+            const rotateY = isTilted ? tiltedCard.rotateY : 0;
+            const hasDownloadAction = Boolean(project.downloadConfig);
+            const hasDemoAction = Boolean(project.liveDemoUrl);
+            const hasSecondaryAction = hasDownloadAction || hasDemoAction;
+            const actionCount = hasSecondaryAction ? 2 : 1;
+            const actionGridClass = hasDownloadAction
+              ? "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2.5"
+              : hasDemoAction
+                ? "grid grid-cols-2 gap-2.5"
+                : "grid grid-cols-1";
+            const displayIndex = String(idx + 1).padStart(2, "0");
 
-          return (
-            <article
-              key={project.id}
-              data-testid={`project-card-${project.id}`}
-              data-tilt-active={isTilted ? "true" : "false"}
-              onMouseMove={(event) => handleCardMouseMove(event, project.id)}
-              onMouseLeave={() => setTiltedCard(null)}
-              style={{
-                transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-              }}
-              className={`group flex h-full flex-col min-w-0 max-w-full overflow-hidden rounded-2xl border transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 ${cardSurface} ${
-                isFeaturedLead ? "md:col-span-2" : ""
-              }`}
-            >
-              <ProjectCardThumbnail
-                projectId={project.id}
-                title={getProjectTitle(project)}
-                logo={project.logo}
-                logoBg={project.logoBg}
-                fallbackScreenshot={project.screenshots[0]}
-                screenshotCount={project.screenshots.length}
-                lang={lang}
-                theme={theme}
-                featured={isFeaturedLead}
-              />
+            return (
+              <article
+                key={project.id}
+                data-testid={`project-card-${project.id}`}
+                data-tilt-active={isTilted ? "true" : "false"}
+                onMouseMove={(event) => handleCardMouseMove(event, project.id)}
+                onMouseLeave={() => setTiltedCard(null)}
+                style={{
+                  transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
+                }}
+                className={`group flex h-full flex-col min-w-0 max-w-full overflow-hidden rounded-2xl border transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 ${cardSurface} ${
+                  isFeaturedLead ? "md:col-span-2" : ""
+                }`}
+              >
+                <ProjectCardThumbnail
+                  projectId={project.id}
+                  title={getProjectTitle(project)}
+                  logo={project.logo}
+                  logoBg={project.logoBg}
+                  fallbackScreenshot={project.screenshots[0]}
+                  screenshotCount={project.screenshots.length}
+                  lang={lang}
+                  theme={theme}
+                  featured={isFeaturedLead}
+                />
 
-              <div className="flex flex-1 flex-col gap-5 p-5 sm:p-6 min-w-0">
-                <div className="space-y-3 min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className={`font-mono text-[11px] tabular-nums ${tokens.textMuted}`}
+                <div className="flex flex-1 flex-col gap-5 p-5 sm:p-6 min-w-0">
+                  <div className="space-y-3 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`font-mono text-[11px] tabular-nums ${tokens.textMuted}`}
+                      >
+                        {`${displayIndex} · ${project.categoryLabel[lang]}`}
+                      </span>
+                      <span
+                        className={`font-mono text-[11px] ${tokens.textMuted}`}
+                      >
+                        {project.releaseStatus[lang]}
+                      </span>
+                    </div>
+
+                    <h3
+                      className={`font-semibold tracking-[-0.02em] break-words ${
+                        isFeaturedLead
+                          ? "text-xl sm:text-2xl"
+                          : "text-lg sm:text-xl"
+                      }`}
                     >
-                      {`${displayIndex} · ${project.categoryLabel[lang]}`}
-                    </span>
-                    <span
-                      className={`font-mono text-[11px] ${tokens.textMuted}`}
+                      {getProjectTitle(project)}
+                    </h3>
+
+                    <p
+                      className={`text-sm leading-relaxed break-words ${tokens.textMuted} ${
+                        isFeaturedLead ? "max-w-[70ch]" : "line-clamp-2"
+                      }`}
                     >
-                      {project.releaseStatus[lang]}
-                    </span>
+                      {project.shortSummary[lang]}
+                    </p>
+
+                    <ul role="list" className="flex flex-wrap gap-1.5 pt-1">
+                      {project.techStack
+                        .slice(0, isFeaturedLead ? 6 : 4)
+                        .map((tech) => (
+                          <li
+                            key={tech}
+                            className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium ${tagSurface}`}
+                          >
+                            {tech}
+                          </li>
+                        ))}
+                    </ul>
                   </div>
 
-                  <h3
-                    className={`font-semibold tracking-[-0.02em] break-words ${
-                      isFeaturedLead ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"
-                    }`}
+                  <div
+                    data-testid={`project-actions-${project.id}`}
+                    data-action-count={actionCount}
+                    className={`mt-auto ${actionGridClass} items-stretch border-t pt-4 ${gridBorder}`}
                   >
-                    {getProjectTitle(project)}
-                  </h3>
-
-                  <p
-                    className={`text-sm leading-relaxed break-words ${tokens.textMuted} ${
-                      isFeaturedLead ? "max-w-[70ch]" : "line-clamp-2"
-                    }`}
-                  >
-                    {project.shortSummary[lang]}
-                  </p>
-
-                  <ul role="list" className="flex flex-wrap gap-1.5 pt-1">
-                    {project.techStack.slice(0, isFeaturedLead ? 6 : 4).map((tech) => (
-                      <li
-                        key={tech}
-                        className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium ${tagSurface}`}
-                      >
-                        {tech}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div
-                  data-testid={`project-actions-${project.id}`}
-                  data-action-count={actionCount}
-                  className={`mt-auto ${actionGridClass} items-stretch border-t pt-4 ${gridBorder}`}
-                >
-                  <button
-                    type="button"
-                    data-testid={`btn-case-study-${project.id}`}
-                    onClick={() => setSelectedProject(project)}
-                    className={`inline-flex min-h-[44px] sm:min-h-[40px] w-full min-w-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:border-[#2563EB] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${gridBorder} ${tokens.secondaryText}`}
-                  >
-                    <Code2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                    <span>{lang === "id" ? "Detail" : "Details"}</span>
-                  </button>
-
-                  {project.downloadConfig && (
-                    <ProjectCardDownloadButton
-                      projectId={project.id}
-                      config={project.downloadConfig}
-                      lang={lang}
-                    />
-                  )}
-
-                  {project.liveDemoUrl && (
-                    <a
-                      href={project.liveDemoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-testid={`link-demo-${project.id}`}
-                      className={`inline-flex min-h-[44px] sm:min-h-[40px] w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-xs font-semibold transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${tokens.tertiaryBg}`}
+                    <button
+                      type="button"
+                      data-testid={`btn-case-study-${project.id}`}
+                      onClick={() => setSelectedProject(project)}
+                      className={`inline-flex min-h-[44px] sm:min-h-[40px] w-full min-w-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:border-[#2563EB] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${gridBorder} ${tokens.secondaryText}`}
                     >
-                      <Globe aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">Live Demo</span>
-                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                    </a>
-                  )}
+                      <Code2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                      <span>{lang === "id" ? "Detail" : "Details"}</span>
+                    </button>
+
+                    {project.downloadConfig && (
+                      <ProjectCardDownloadButton
+                        projectId={project.id}
+                        config={project.downloadConfig}
+                        lang={lang}
+                      />
+                    )}
+
+                    {project.liveDemoUrl && (
+                      <a
+                        href={project.liveDemoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid={`link-demo-${project.id}`}
+                        className={`inline-flex min-h-[44px] sm:min-h-[40px] w-full min-w-0 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-xs font-semibold transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${tokens.tertiaryBg}`}
+                      >
+                        <Globe aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">Live Demo</span>
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 shrink-0"
+                        />
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {!isArchive && (
+        <div className="mt-10 flex justify-start">
+          <Link
+            href="/work"
+            data-testid="link-view-all-projects"
+            className={`group inline-flex min-h-[44px] items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-150 ease-out hover:border-[#2563EB] hover:text-[#2563EB] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:hover:text-[#60A5FA] ${gridBorder}`}
+          >
+            <span className="tabular-nums">
+              {lang === "id"
+                ? `Lihat semua proyek (${projectsData.length})`
+                : `View all projects (${projectsData.length})`}
+            </span>
+            <ArrowRight
+              aria-hidden="true"
+              className="h-4 w-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
+            />
+          </Link>
+        </div>
+      )}
 
       <ProjectCaseStudyModal
         key={selectedProject?.id ?? "closed"}

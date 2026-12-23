@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, FileText } from "lucide-react";
 import { useScrollLock } from "@/components/SmoothScrollProvider";
+import { projectsData } from "@/data/projects";
 import { contactConfig } from "@/data/services";
 import type { Language } from "@/types/cv";
 
@@ -12,27 +14,30 @@ export interface NavMenuItem {
   index: string;
   testId: string;
   href: string;
+  isAnchor: boolean;
   label: string;
   subLabel: Record<Language, string>;
 }
 
 export const NAV_MENU_ITEMS: NavMenuItem[] = [
   {
-    id: "projects",
+    id: "work",
     index: "01",
     testId: "nav-link-work",
-    href: "#projects",
+    href: "/work",
+    isAnchor: false,
     label: "Work",
     subLabel: {
-      id: "5 proyek terpilih",
-      en: "5 shipped projects",
+      id: `${projectsData.length} proyek terpilih`,
+      en: `${projectsData.length} shipped projects`,
     },
   },
   {
-    id: "experience",
+    id: "capabilities",
     index: "02",
     testId: "nav-link-capabilities",
-    href: "#experience",
+    href: "/capabilities",
+    isAnchor: false,
     label: "Capabilities",
     subLabel: {
       id: "Lima hal yang saya bangun",
@@ -40,10 +45,11 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
     },
   },
   {
-    id: "timeline",
+    id: "experience",
     index: "03",
     testId: "nav-link-experience",
-    href: "#timeline",
+    href: "/experience",
+    isAnchor: false,
     label: "Experience",
     subLabel: {
       id: "Pengalaman & pendidikan",
@@ -55,6 +61,7 @@ export const NAV_MENU_ITEMS: NavMenuItem[] = [
     index: "04",
     testId: "nav-link-contact",
     href: "#contact",
+    isAnchor: true,
     label: "Contact",
     subLabel: {
       id: "Terbuka untuk kolaborasi",
@@ -97,25 +104,11 @@ export function NavbarMenuOverlay({
         >
           {NAV_MENU_ITEMS.map((item, idx) => {
             const isActive = activeSection === item.id;
-            return (
-              <motion.a
-                key={item.id}
-                href={item.href}
-                data-testid={item.testId}
-                data-active={isActive ? "true" : "false"}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.25,
-                  delay: shouldReduceMotion ? 0 : idx * 0.04,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                onClick={(event) => {
-                  event.preventDefault();
-                  onNavigate(item);
-                }}
-                className="group flex flex-col gap-2 py-6 transition-colors duration-150 hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:py-7 dark:hover:text-[#60A5FA]"
-              >
+            const linkClassName = `group flex flex-col gap-2 py-6 transition-colors duration-150 hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:py-7 dark:hover:text-[#60A5FA] ${
+              isActive ? "text-[#2563EB] dark:text-[#60A5FA]" : ""
+            }`;
+            const content = (
+              <>
                 <div className="flex items-baseline gap-4 sm:gap-6">
                   <span className="font-mono text-xs tabular-nums text-[#5C5E58] dark:text-[#9A9C95]">
                     {item.index}
@@ -131,10 +124,52 @@ export function NavbarMenuOverlay({
                   </span>
                   <ArrowUpRight
                     aria-hidden="true"
-                    className="h-5 w-5 shrink-0 text-[#5C5E58] transition-transform duration-150 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#2563EB] dark:text-[#9A9C95] dark:group-hover:text-[#60A5FA]"
+                    className={`h-5 w-5 shrink-0 transition-transform duration-150 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] ${
+                      isActive
+                        ? "text-[#2563EB] dark:text-[#60A5FA]"
+                        : "text-[#5C5E58] dark:text-[#9A9C95]"
+                    }`}
                   />
                 </div>
-              </motion.a>
+              </>
+            );
+
+            return (
+              <motion.div
+                key={item.id}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.25,
+                  delay: shouldReduceMotion ? 0 : idx * 0.04,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+              >
+                {item.isAnchor ? (
+                  <a
+                    href={item.href}
+                    data-testid={item.testId}
+                    data-active={isActive ? "true" : "false"}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onNavigate(item);
+                    }}
+                    className={linkClassName}
+                  >
+                    {content}
+                  </a>
+                ) : (
+                  <Link
+                    href={item.href}
+                    data-testid={item.testId}
+                    data-active={isActive ? "true" : "false"}
+                    onClick={() => onNavigate(item)}
+                    className={linkClassName}
+                  >
+                    {content}
+                  </Link>
+                )}
+              </motion.div>
             );
           })}
         </nav>

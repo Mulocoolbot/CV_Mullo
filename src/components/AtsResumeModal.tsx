@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Printer, X } from "lucide-react";
 import { useScrollLock } from "@/components/SmoothScrollProvider";
 import {
+  achievementsData,
   skillCategories,
   skillsData,
   timelineData,
@@ -280,6 +281,42 @@ export function AtsResumeModal({ isOpen, onClose }: AtsResumeModalProps) {
               ))}
             </div>
           </section>
+
+          {achievementsData.length > 0 && (
+            <section
+              data-testid="ats-resume-achievements"
+              className="space-y-3 print:break-inside-avoid"
+            >
+              <h2 className="border-b border-zinc-300 pb-1 text-xs font-bold uppercase tracking-wider text-zinc-900">
+                {lang === "id" ? "Pencapaian" : "Achievements"}
+              </h2>
+              <div className="space-y-2.5">
+                {achievementsData.map((item) => (
+                  <div
+                    key={item.id}
+                    className="space-y-0.5 print:break-inside-avoid"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                      <p className="font-bold text-zinc-900">
+                        {item.title[lang]}
+                      </p>
+                      <p className="font-medium text-zinc-600 tabular-nums">
+                        {`${item.issuer} · ${item.year}`}
+                      </p>
+                    </div>
+                    <p className="text-xs leading-relaxed text-zinc-800">
+                      {item.summary[lang]}
+                    </p>
+                    {item.credentialUrl && (
+                      <p className="font-mono text-[11px] text-zinc-600">
+                        {formatDisplayUrl(item.credentialUrl)}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section
             data-testid="ats-resume-skills"

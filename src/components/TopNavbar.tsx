@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { AtsResumeModal } from "@/components/AtsResumeModal";
 import {
@@ -12,16 +14,40 @@ import { usePreferences } from "@/hooks/usePreferences";
 
 const TRACKED_SECTION_IDS = ["contact", "timeline", "experience", "projects"];
 
+const HOME_SECTION_TO_NAV_ID: Record<string, string> = {
+  projects: "work",
+  experience: "capabilities",
+  timeline: "experience",
+  contact: "contact",
+};
+
+function getRouteNavId(normalizedPath: string): string | null {
+  if (normalizedPath === "/work") return "work";
+  if (normalizedPath === "/capabilities") return "capabilities";
+  if (normalizedPath === "/experience") return "experience";
+  return null;
+}
+
 export function TopNavbar() {
   const { lang, theme, toggleLanguage, toggleTheme } = usePreferences();
   const { scrollTo } = useSmoothScroll();
+  const rawPathname = usePathname() ?? "/";
+  const normalizedPath =
+    rawPathname !== "/" ? rawPathname.replace(/\/+$/, "") : "/";
+
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const navScrollRafRef = useRef<number | null>(null);
   const [activeSection, setActiveSection] = useState<string>("hero");
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
-  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
   const [isCvOpen, setIsCvOpen] = useState<boolean>(false);
+
+  const isMenuOpen = menuOpenPath !== null && menuOpenPath === normalizedPath;
+  const activeNavId =
+    getRouteNavId(normalizedPath) ??
+    HOME_SECTION_TO_NAV_ID[activeSection] ??
+    "hero";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -51,7 +77,7 @@ export function TopNavbar() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [normalizedPath]);
 
   useEffect(() => {
     if (!isMenuOpen) {
@@ -59,7 +85,7 @@ export function TopNavbar() {
     }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setIsMenuOpen(false);
+        setMenuOpenPath(null);
         menuButtonRef.current?.focus();
       }
     };
@@ -88,20 +114,23 @@ export function TopNavbar() {
   };
 
   const handleNavigate = (item: NavMenuItem) => {
-    setActiveSection(item.id);
-    setIsMenuOpen(false);
-    scheduleScrollTo(item.href);
+    setMenuOpenPath(null);
+    if (item.isAnchor) {
+      scheduleScrollTo(item.href);
+    }
   };
 
-  const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    setActiveSection("hero");
-    setIsMenuOpen(false);
-    scheduleScrollTo("#");
+  const handleBrandClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    setMenuOpenPath(null);
+    if (normalizedPath === "/") {
+      event.preventDefault();
+      setActiveSection("hero");
+      scheduleScrollTo("#");
+    }
   };
 
   const handleOpenCvFromOverlay = () => {
-    setIsMenuOpen(false);
+    setMenuOpenPath(null);
     setIsCvOpen(true);
   };
 
@@ -118,15 +147,16 @@ export function TopNavbar() {
       >
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8">
           <div className="flex items-center gap-4 min-w-0">
-            <a
-              href="#"
+            <Link
+              href="/"
               title="Mulocoolbot"
               aria-label="Mulocoolbot"
+              data-testid="brand-logo-link"
               onClick={handleBrandClick}
               className="text-base font-semibold tracking-[-0.03em] text-[#121311] transition-opacity duration-150 hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#F4F3EF]"
             >
               mullo.
-            </a>
+            </Link>
 
             <span
               aria-hidden="true"
@@ -163,7 +193,10 @@ export function TopNavbar() {
               >
                 ID
               </span>
-              <span aria-hidden="true" className="text-[#5C5E58]/60 dark:text-[#9A9C95]/60">
+              <span
+                aria-hidden="true"
+                className="text-[#5C5E58]/60 dark:text-[#9A9C95]/60"
+              >
                 /
               </span>
               <span
@@ -236,7 +269,11 @@ export function TopNavbar() {
                     ? "Buka menu"
                     : "Open menu"
               }
-              onClick={() => setIsMenuOpen((prev) => !prev)}
+              onClick={() =>
+                setMenuOpenPath((prev) =>
+                  prev === normalizedPath ? null : normalizedPath
+                )
+              }
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#121311] px-3.5 font-mono text-[11px] font-medium text-[#F4F3EF] transition-all duration-150 ease-out hover:opacity-85 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#F4F3EF] dark:text-[#10110F]"
             >
               <span>{isMenuOpen ? "Close" : "Menu"}</span>
@@ -264,7 +301,7 @@ export function TopNavbar() {
       {isMenuOpen && (
         <NavbarMenuOverlay
           lang={lang}
-          activeSection={activeSection}
+          activeSection={activeNavId}
           onNavigate={handleNavigate}
           onOpenCv={handleOpenCvFromOverlay}
         />

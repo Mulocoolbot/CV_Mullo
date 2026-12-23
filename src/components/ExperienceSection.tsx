@@ -10,8 +10,8 @@ export function ExperienceSection() {
       data-testid="experience-section"
       className="scroll-mt-20 w-full max-w-7xl mx-auto px-5 sm:px-8 pb-16 md:pb-24 overflow-x-clip"
     >
-      <CapabilitiesBlock />
-      <EditorialTimelineBlock />
+      <CapabilitiesBlock variant="home" />
+      <EditorialTimelineBlock variant="home" />
     </section>
   );
 }

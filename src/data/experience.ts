@@ -1,4 +1,5 @@
 import type {
+  AchievementItem,
   CapabilityItem,
   LocalizedText,
   SkillCategory,
@@ -621,3 +622,5 @@ export const timelineData: TimelineItem[] = [
     ],
   },
 ];
+
+export const achievementsData: AchievementItem[] = [];

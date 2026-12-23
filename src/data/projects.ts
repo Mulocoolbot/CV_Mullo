@@ -23,6 +23,8 @@ export const projectsData: ProjectItem[] = [
   {
     id: "mfit-gym-tracker",
     title: "MFit",
+    featured: true,
+    year: "2026",
     category: "mobile",
     categoryLabel: {
       id: "Aplikasi Mobile Multiplatform (Android & iOS)",
@@ -152,6 +154,8 @@ export const projectsData: ProjectItem[] = [
       id: "Fact Check — Pendeteksi Berita Hoaks",
       en: "Fact Check — News Verification Desk",
     },
+    featured: true,
+    year: "2026",
     category: "ai-data",
     categoryLabel: {
       id: "Verifikasi Berita AI & Web",
@@ -231,6 +235,8 @@ export const projectsData: ProjectItem[] = [
   {
     id: "our-story",
     title: "Our Story",
+    featured: true,
+    year: "2026",
     category: "web",
     categoryLabel: {
       id: "Museum 3D Interaktif",
@@ -310,6 +316,8 @@ export const projectsData: ProjectItem[] = [
   {
     id: "marble-gp",
     title: "Marble GP",
+    featured: true,
+    year: "2026",
     category: "web",
     categoryLabel: {
       id: "Simulasi Balap 3D & AI",
@@ -389,6 +397,8 @@ export const projectsData: ProjectItem[] = [
   {
     id: "3d-porto-web",
     title: "3D Interactive Web",
+    featured: false,
+    year: "2025",
     category: "web",
     categoryLabel: {
       id: "Eksperimen Web 3D & Audio",

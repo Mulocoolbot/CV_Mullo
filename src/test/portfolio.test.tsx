@@ -3,14 +3,18 @@ import path from "path";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "@/app/page";
+import WorkPage, { metadata as workMetadata } from "@/app/work/page";
+import { SiteShell } from "@/components/SiteShell";
 import { projectCategories, projectsData } from "@/data/projects";
 import { PreferencesProvider } from "@/hooks/usePreferences";
+import { setMockPathname } from "@/test/setup";
 import { getAssetPath } from "@/utils/assetPath";
 
-function renderHomePage() {
+function renderWithShell(node: React.ReactNode, pathname = "/") {
+  setMockPathname(pathname);
   return render(
     <PreferencesProvider>
-      <HomePage />
+      <SiteShell>{node}</SiteShell>
     </PreferencesProvider>
   );
 }
@@ -74,7 +78,7 @@ const LOGO_PROJECT_CASES = [
   },
 ] as const;
 
-describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
+describe("Portfolio Suite (Curated Home, /work Archive, Index Table & Logos)", () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
@@ -84,7 +88,39 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders exactly 5 active projects and 4 category tabs", () => {
+  it("curates Home (/) to exactly 4 featured projects with View all projects CTA linking to /work", () => {
+    renderWithShell(<HomePage />, "/");
+
+    const cardIds = Array.from(
+      document.querySelectorAll('[data-testid^="project-card-"]')
+    ).map((el) => el.getAttribute("data-testid"));
+
+    expect(cardIds).toEqual([
+      "project-card-mfit-gym-tracker",
+      "project-card-hoax-news-detector",
+      "project-card-our-story",
+      "project-card-marble-gp",
+    ]);
+    expect(
+      screen.queryByTestId("project-card-3d-porto-web")
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("filter-tab-all")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("view-mode-table")).not.toBeInTheDocument();
+
+    const viewAllLink = screen.getByTestId("link-view-all-projects");
+    expect(viewAllLink).toHaveAttribute("href", "/work");
+    expect(viewAllLink).toHaveTextContent(
+      `Lihat semua proyek (${projectsData.length})`
+    );
+
+    fireEvent.click(screen.getByTestId("btn-lang-toggle"));
+    expect(viewAllLink).toHaveTextContent(
+      `View all projects (${projectsData.length})`
+    );
+  });
+
+  it("renders all 5 projects, 4 category tabs, breadcrumb, and Cards/Index Table toggle on /work", () => {
+    expect(workMetadata.title).toBe("Work & Projects | Ahmad Mulia Saputra");
     expect(projectCategories.map((c) => c.id)).toEqual([
       "all",
       "mobile",
@@ -99,7 +135,9 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
       "3d-porto-web",
     ]);
 
-    renderHomePage();
+    renderWithShell(<WorkPage />, "/work");
+
+    expect(screen.getByTestId("breadcrumb-home")).toHaveAttribute("href", "/");
 
     const filterGroup = screen.getByRole("group", {
       name: /Filter kategori proyek/i,
@@ -124,10 +162,33 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
       "project-card-marble-gp",
       "project-card-3d-porto-web",
     ]);
+
+    fireEvent.click(screen.getByTestId("view-mode-table"));
+    const table = screen.getByTestId("projects-index-table");
+    expect(table).toBeInTheDocument();
+    expect(screen.queryByTestId("project-card-mfit-gym-tracker")).toBeNull();
+
+    for (const project of projectsData) {
+      expect(within(table).getByTestId(`table-row-${project.id}`)).toBeInTheDocument();
+      expect(project.year).toBeTruthy();
+    }
+    expect(within(table).getByTestId("table-row-3d-porto-web")).toHaveTextContent("2025");
+    expect(within(table).getByTestId("table-link-demo-our-story")).toHaveAttribute(
+      "href",
+      "https://our-story-ten-black.vercel.app"
+    );
+
+    fireEvent.click(screen.getByTestId("table-btn-case-study-marble-gp"));
+    expect(screen.getByTestId("case-study-modal")).toHaveTextContent("Marble GP");
+    fireEvent.click(screen.getByTestId("btn-close-modal"));
+
+    fireEvent.click(screen.getByTestId("view-mode-cards"));
+    expect(screen.queryByTestId("projects-index-table")).toBeNull();
+    expect(screen.getByTestId("project-card-3d-porto-web")).toBeInTheDocument();
   });
 
-  it("partitions projects accurately across the 4 category filter tabs", () => {
-    renderHomePage();
+  it("partitions projects accurately across the 4 category filter tabs on /work", () => {
+    renderWithShell(<WorkPage />, "/work");
 
     fireEvent.click(screen.getByTestId("filter-tab-mobile"));
     expect(
@@ -173,7 +234,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
   });
 
   it("validates all active project screenshots exist as real PNGs with matching ID/EN captions", () => {
-    renderHomePage();
+    renderWithShell(<WorkPage />, "/work");
 
     for (const project of projectsData) {
       expect(project.screenshots.length).toBeGreaterThanOrEqual(1);
@@ -198,7 +259,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
   });
 
   it("displays official logo-first thumbnails with contrast surfaces, basePath safety, and screenshot fallback", () => {
-    renderHomePage();
+    renderWithShell(<WorkPage />, "/work");
 
     for (const item of LOGO_PROJECT_CASES) {
       const project = projectsData.find((p) => p.id === item.id);
@@ -256,7 +317,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
     expect(fallbackThumb.getAttribute("src")).toContain("screen-1.png");
   });
 
-  it("removes GitHub repository metadata and links from cards and modals while preserving contact GitHub", () => {
+  it("removes GitHub repository metadata and links from cards, table, and modals while preserving contact GitHub", () => {
     for (const project of projectsData) {
       const record = project as unknown as Record<string, unknown>;
       expect("githubUrl" in record).toBe(false);
@@ -265,7 +326,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
       expect("releaseUrl" in record).toBe(false);
     }
 
-    renderHomePage();
+    renderWithShell(<WorkPage />, "/work");
 
     const assertNoRepoLinksInPortfolio = () => {
       const repoHrefPattern =
@@ -311,6 +372,16 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
     };
 
     assertNoRepoLinksInPortfolio();
+    fireEvent.click(screen.getByTestId("view-mode-table"));
+    const table = screen.getByTestId("projects-index-table");
+    for (const anchor of within(table).queryAllByRole("link")) {
+      const href = anchor.getAttribute("href") ?? "";
+      if (href.includes("github.com")) {
+        expect(href).toMatch(/\/releases\/download\//);
+      }
+    }
+    fireEvent.click(screen.getByTestId("view-mode-cards"));
+
     fireEvent.click(screen.getByTestId("btn-lang-toggle"));
     assertNoRepoLinksInPortfolio();
 
@@ -321,7 +392,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
   });
 
   it("balances card and modal footer action grids across 1-action and 2-action projects", () => {
-    renderHomePage();
+    renderWithShell(<WorkPage />, "/work");
 
     for (const id of [
       "mfit-gym-tracker",
@@ -386,7 +457,7 @@ describe("Portfolio Suite (Active Projects, Logos & GitHub Removal)", () => {
   });
 
   it("supports card 3D perspective tilt, modal carousel, thumbnail clicks, keyboard navigation, and layered Escape lightbox", () => {
-    renderHomePage();
+    renderWithShell(<WorkPage />, "/work");
 
     const card = screen.getByTestId("project-card-mfit-gym-tracker");
     fireEvent.mouseMove(card, { clientX: 120, clientY: 80 });

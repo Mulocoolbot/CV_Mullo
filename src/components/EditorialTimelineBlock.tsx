@@ -1,13 +1,27 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { timelineCategories, timelineData } from "@/data/experience";
+import { ArrowRight } from "lucide-react";
+import { AchievementsBlock } from "@/components/AchievementsBlock";
+import {
+  achievementsData,
+  timelineCategories,
+  timelineData,
+} from "@/data/experience";
 import { themeTokens, usePreferences } from "@/hooks/usePreferences";
 import type { TimelineCategory } from "@/types/cv";
 
-export function EditorialTimelineBlock() {
+interface EditorialTimelineBlockProps {
+  variant?: "home" | "full";
+}
+
+export function EditorialTimelineBlock({
+  variant = "home",
+}: EditorialTimelineBlockProps) {
   const { lang, theme } = usePreferences();
   const tokens = themeTokens[theme];
+  const isFull = variant === "full";
   const [activeTab, setActiveTab] = useState<TimelineCategory>("all");
 
   const dividerColor =
@@ -15,12 +29,15 @@ export function EditorialTimelineBlock() {
   const divideLine =
     theme === "dark" ? "divide-[#262825]" : "divide-[#DFDDD5]";
 
-  const filteredItems = useMemo(() => {
+  const displayedItems = useMemo(() => {
+    if (!isFull) {
+      return timelineData.slice(0, 3);
+    }
     if (activeTab === "all") {
       return timelineData;
     }
     return timelineData.filter((item) => item.category === activeTab);
-  }, [activeTab]);
+  }, [activeTab, isFull]);
 
   const getCount = (category: TimelineCategory) => {
     if (category === "all") {
@@ -33,7 +50,10 @@ export function EditorialTimelineBlock() {
     <div
       id="timeline"
       data-testid="timeline-block"
-      className={`scroll-mt-24 mt-16 md:mt-24 border-t pt-14 md:pt-20 ${dividerColor}`}
+      data-variant={variant}
+      className={`scroll-mt-24 ${
+        isFull ? "border-t pt-14 md:pt-20" : "mt-16 md:mt-24 border-t pt-14 md:pt-20"
+      } ${dividerColor}`}
     >
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-3">
@@ -42,54 +62,72 @@ export function EditorialTimelineBlock() {
           >
             {lang === "id" ? "03 / PENGALAMAN" : "03 / EXPERIENCE"}
           </p>
-          <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-            {lang === "id"
-              ? "Pengalaman & Pendidikan"
-              : "Experience & Education"}
-          </h2>
+          {isFull ? (
+            <h1 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
+              {lang === "id"
+                ? "Pengalaman & Pendidikan"
+                : "Experience & Education"}
+            </h1>
+          ) : (
+            <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
+              {lang === "id"
+                ? "Pengalaman & Pendidikan"
+                : "Experience & Education"}
+            </h2>
+          )}
         </div>
 
-        <div
-          role="group"
-          aria-label={
-            lang === "id"
-              ? "Filter kategori lini masa"
-              : "Timeline category filter"
-          }
-          className="flex flex-wrap items-center gap-2"
-        >
-          {timelineCategories.map((cat) => {
-            const isActive = activeTab === cat.id;
-            const count = getCount(cat.id);
+        {isFull ? (
+          <div
+            role="group"
+            aria-label={
+              lang === "id"
+                ? "Filter kategori lini masa"
+                : "Timeline category filter"
+            }
+            className="flex flex-wrap items-center gap-2"
+          >
+            {timelineCategories.map((cat) => {
+              const isActive = activeTab === cat.id;
+              const count = getCount(cat.id);
 
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                data-testid={`timeline-tab-${cat.id}`}
-                aria-pressed={isActive}
-                onClick={() => setActiveTab(cat.id)}
-                className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
-                  isActive
-                    ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
-                    : `border ${dividerColor} ${tokens.textMuted} hover:border-[#121311]/40 dark:hover:border-[#F4F3EF]/40`
-                }`}
-              >
-                <span>{cat.label[lang]}</span>
-                <span
-                  className={`font-mono text-[11px] tabular-nums ${
-                    isActive ? "opacity-75" : "opacity-60"
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  data-testid={`timeline-tab-${cat.id}`}
+                  aria-pressed={isActive}
+                  onClick={() => setActiveTab(cat.id)}
+                  className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                    isActive
+                      ? "bg-[#121311] text-[#F4F3EF] dark:bg-[#F4F3EF] dark:text-[#10110F]"
+                      : `border ${dividerColor} ${tokens.textMuted} hover:border-[#121311]/40 dark:hover:border-[#F4F3EF]/40`
                   }`}
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  <span>{cat.label[lang]}</span>
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      isActive ? "opacity-75" : "opacity-60"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p
+            className={`max-w-[44ch] text-[15px] leading-relaxed ${tokens.textMuted}`}
+          >
+            {lang === "id"
+              ? `Menampilkan ${displayedItems.length} riwayat terbaru dari total ${timelineData.length} catatan karier & pendidikan.`
+              : `Showing the ${displayedItems.length} most recent entries out of ${timelineData.length} career & education milestones.`}
+          </p>
+        )}
       </div>
 
-      {filteredItems.length === 0 ? (
+      {displayedItems.length === 0 ? (
         <div
           className={`flex flex-col items-start gap-4 border-y py-12 ${dividerColor}`}
         >
@@ -108,7 +146,7 @@ export function EditorialTimelineBlock() {
         </div>
       ) : (
         <ol className={`divide-y border-y ${divideLine} ${dividerColor}`}>
-          {filteredItems.map((item) => (
+          {displayedItems.map((item) => (
             <li
               key={item.id}
               data-testid={`timeline-card-${item.id}`}
@@ -165,6 +203,30 @@ export function EditorialTimelineBlock() {
             </li>
           ))}
         </ol>
+      )}
+
+      {!isFull && (
+        <div className="mt-10 flex justify-start">
+          <Link
+            href="/experience"
+            data-testid="link-full-experience"
+            className={`group inline-flex min-h-[44px] items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-150 ease-out hover:border-[#2563EB] hover:text-[#2563EB] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:hover:text-[#60A5FA] ${dividerColor}`}
+          >
+            <span>
+              {lang === "id"
+                ? "Lihat pengalaman & lini masa lengkap"
+                : "Full experience & timeline"}
+            </span>
+            <ArrowRight
+              aria-hidden="true"
+              className="h-4 w-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5"
+            />
+          </Link>
+        </div>
+      )}
+
+      {isFull && achievementsData.length > 0 && (
+        <AchievementsBlock items={achievementsData} />
       )}
     </div>
   );

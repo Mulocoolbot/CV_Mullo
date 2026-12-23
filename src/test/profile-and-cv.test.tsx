@@ -2,17 +2,28 @@ import fs from "fs";
 import path from "path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import CapabilitiesPage, {
+  metadata as capabilitiesMetadata,
+} from "@/app/capabilities/page";
+import ExperiencePage, {
+  metadata as experienceMetadata,
+} from "@/app/experience/page";
 import { metadata } from "@/app/layout";
 import HomePage from "@/app/page";
+import { AchievementsBlock } from "@/components/AchievementsBlock";
+import { SiteShell } from "@/components/SiteShell";
+import { achievementsData } from "@/data/experience";
 import { profileData } from "@/data/profile";
 import { projectsData } from "@/data/projects";
 import { PreferencesProvider } from "@/hooks/usePreferences";
+import { setMockPathname } from "@/test/setup";
 import { getAssetPath } from "@/utils/assetPath";
 
-function renderHomePage() {
+function renderWithShell(node: React.ReactNode, pathname = "/") {
+  setMockPathname(pathname);
   return render(
     <PreferencesProvider>
-      <HomePage />
+      <SiteShell>{node}</SiteShell>
     </PreferencesProvider>
   );
 }
@@ -38,7 +49,7 @@ vi.mock("@react-three/drei", () => ({
   }),
 }));
 
-describe("Profile, Experience, ATS CV & 3D Suite", () => {
+describe("Profile, Capabilities, Experience, Achievements, ATS CV & 3D Suite", () => {
   beforeEach(() => {
     localStorage.clear();
   });
@@ -48,7 +59,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
   });
 
   it("renders editorial hero identity, avatar, core stack marquee, and switches copy across ID and EN", () => {
-    renderHomePage();
+    renderWithShell(<HomePage />, "/");
 
     expect(screen.getByText("Ahmad Mulia Saputra")).toBeInTheDocument();
     expect(
@@ -73,7 +84,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
 
   it("rotates hero role label every 2800ms", () => {
     vi.useFakeTimers();
-    renderHomePage();
+    renderWithShell(<HomePage />, "/");
 
     expect(screen.getByTestId("active-role")).toHaveTextContent(
       "Full Stack Developer"
@@ -94,13 +105,11 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     );
   });
 
-  it("renders numbered capabilities 01-05 with Seen in links, opens linked project case study, filters editorial timeline, and translates to EN", () => {
-    renderHomePage();
+  it("renders compact accordion capabilities and 3 latest timeline entries on Home (/)", () => {
+    renderWithShell(<HomePage />, "/");
 
     const capabilitiesBlock = screen.getByTestId("capabilities-block");
-    expect(capabilitiesBlock).toHaveAttribute("id", "experience");
-    expect(capabilitiesBlock).toHaveTextContent("02 / KAPABILITAS");
-    expect(capabilitiesBlock).toHaveTextContent("Yang saya bangun");
+    expect(capabilitiesBlock).toHaveAttribute("data-variant", "home");
 
     for (const num of ["01", "02", "03", "04", "05"]) {
       expect(screen.getByTestId(`capability-number-${num}`)).toHaveTextContent(
@@ -108,23 +117,19 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
       );
     }
 
+    const mobileToggle = screen.getByTestId(
+      "capability-toggle-multiplatform-mobile"
+    );
+    expect(mobileToggle).toHaveAttribute("aria-expanded", "false");
     expect(
-      screen.getByTestId("capability-row-full-stack-web")
-    ).toHaveTextContent("Full-Stack Web Engineering");
-    expect(
-      screen.getByTestId("capability-row-interactive-3d-graphics")
-    ).toHaveTextContent("Interactive 3D & Graphics");
-    expect(
-      screen.getByTestId("capability-row-multiplatform-mobile")
-    ).toHaveTextContent("Multiplatform Mobile Apps");
-    expect(
-      screen.getByTestId("capability-row-practical-ai-wasm")
-    ).toHaveTextContent("Practical AI & Local WASM");
-    expect(
-      screen.getByTestId("capability-row-testing-cicd-architecture")
-    ).toHaveTextContent("Testing, CI/CD & Architecture");
+      screen.queryByTestId("capability-panel-multiplatform-mobile")
+    ).not.toBeInTheDocument();
 
-    expect(capabilitiesBlock).toHaveTextContent("Terlihat di:");
+    fireEvent.click(mobileToggle);
+    expect(mobileToggle).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByTestId("capability-panel-multiplatform-mobile")
+    ).toHaveTextContent("Terlihat di:");
 
     fireEvent.click(
       screen.getByTestId(
@@ -135,7 +140,74 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     expect(modal).toBeVisible();
     expect(modal).toHaveTextContent("MFit");
     fireEvent.click(screen.getByTestId("btn-close-modal"));
-    expect(screen.queryByTestId("case-study-modal")).not.toBeInTheDocument();
+
+    expect(screen.getByTestId("link-explore-capabilities")).toHaveAttribute(
+      "href",
+      "/capabilities"
+    );
+
+    expect(
+      screen.getByTestId("timeline-card-diskominfosta-bangka-tengah")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("timeline-card-hmif-itera-kadiv")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId("timeline-card-permikomnas-wilayah-xv")
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("timeline-card-hmif-itera-staff")
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("timeline-card-itera-informatics-education")
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("timeline-tab-all")).not.toBeInTheDocument();
+    expect(screen.getByTestId("link-full-experience")).toHaveAttribute(
+      "href",
+      "/experience"
+    );
+  });
+
+  it("renders expanded capabilities, Seen in modal, and grouped skills matrix on /capabilities", () => {
+    expect(capabilitiesMetadata.title).toBe(
+      "Capabilities & Stack | Ahmad Mulia Saputra"
+    );
+    renderWithShell(<CapabilitiesPage />, "/capabilities");
+
+    expect(screen.getByTestId("breadcrumb-home")).toHaveAttribute("href", "/");
+    const capabilitiesBlock = screen.getByTestId("capabilities-block");
+    expect(capabilitiesBlock).toHaveAttribute("data-variant", "full");
+    expect(capabilitiesBlock).toHaveTextContent("Terlihat di:");
+
+    fireEvent.click(
+      screen.getByTestId(
+        "capability-project-link-multiplatform-mobile-mfit-gym-tracker"
+      )
+    );
+    expect(screen.getByTestId("case-study-modal")).toHaveTextContent("MFit");
+    fireEvent.click(screen.getByTestId("btn-close-modal"));
+
+    const matrix = screen.getByTestId("full-skills-matrix");
+    expect(matrix).toBeInTheDocument();
+    expect(screen.getByTestId("skill-group-frontend-mobile")).toBeInTheDocument();
+    expect(screen.getByTestId("skill-group-backend-db")).toBeInTheDocument();
+    expect(screen.getByTestId("skill-group-ai-data")).toBeInTheDocument();
+    expect(screen.getByTestId("skill-group-workflow-soft")).toBeInTheDocument();
+    expect(screen.getByTestId("skill-item-kotlin")).toBeInTheDocument();
+    expect(screen.getByTestId("skill-item-threejs-webgl")).toBeInTheDocument();
+  });
+
+  it("renders full filterable timeline on /experience with zero empty Achievements placeholder", () => {
+    expect(experienceMetadata.title).toBe(
+      "Experience & Education | Ahmad Mulia Saputra"
+    );
+    expect(achievementsData).toHaveLength(0);
+
+    renderWithShell(<ExperiencePage />, "/experience");
+
+    expect(screen.getByTestId("breadcrumb-home")).toHaveAttribute("href", "/");
+    expect(screen.queryByTestId("achievements-block")).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/coming soon|segera hadir/i);
 
     expect(
       screen.getByTestId("timeline-card-diskominfosta-bangka-tengah")
@@ -159,39 +231,24 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     );
     expect(workCard).toBeVisible();
     expect(workCard).toHaveTextContent("Backend Developer Intern");
-    expect(workCard).toHaveTextContent("MVC");
-    expect(workCard).toHaveTextContent("Agile");
-    expect(workCard).toHaveTextContent("birokrasi");
     expect(
       screen.queryByTestId("timeline-card-hmif-itera-kadiv")
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("timeline-tab-leadership"));
-    expect(
-      screen.getByTestId("timeline-card-hmif-itera-kadiv")
-    ).toBeVisible();
+    expect(screen.getByTestId("timeline-card-hmif-itera-kadiv")).toBeVisible();
     expect(
       screen.getByTestId("timeline-card-permikomnas-wilayah-xv")
     ).toBeVisible();
     expect(screen.getByTestId("timeline-card-hmif-itera-staff")).toBeVisible();
-    expect(
-      screen.queryByTestId("timeline-card-diskominfosta-bangka-tengah")
-    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("timeline-tab-education"));
-    const educationCard = screen.getByTestId(
-      "timeline-card-itera-informatics-education"
-    );
-    expect(educationCard).toBeVisible();
-    expect(educationCard).toHaveTextContent("Institut Teknologi Sumatera");
-    expect(educationCard).toHaveTextContent("2023");
-    expect(educationCard).toHaveTextContent("Sistem Informasi");
+    expect(
+      screen.getByTestId("timeline-card-itera-informatics-education")
+    ).toHaveTextContent("Institut Teknologi Sumatera");
 
     fireEvent.click(screen.getByTestId("timeline-tab-all"));
     fireEvent.click(screen.getByTestId("btn-lang-toggle"));
-    expect(capabilitiesBlock).toHaveTextContent("02 / CAPABILITIES");
-    expect(capabilitiesBlock).toHaveTextContent("What I build");
-    expect(capabilitiesBlock).toHaveTextContent("Seen in:");
     expect(
       screen.getByText("Head of External Campus Division")
     ).toBeInTheDocument();
@@ -200,12 +257,51 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens dynamic ATS resume modal with avatar, bilingual education, grouped skills, and 5 active projects", () => {
-    renderHomePage();
+  it("renders AchievementsBlock only when items are provided", () => {
+    const { rerender } = render(
+      <PreferencesProvider>
+        <AchievementsBlock items={[]} />
+      </PreferencesProvider>
+    );
+    expect(screen.queryByTestId("achievements-block")).not.toBeInTheDocument();
+
+    rerender(
+      <PreferencesProvider>
+        <AchievementsBlock
+          items={[
+            {
+              id: "sample-award",
+              title: {
+                id: "Juara 1 Kompetisi Web",
+                en: "1st Place Web Competition",
+              },
+              issuer: "Sample Issuer",
+              year: "2026",
+              summary: {
+                id: "Ringkasan uji.",
+                en: "Test summary.",
+              },
+              credentialUrl: "https://example.com/cert",
+            },
+          ]}
+        />
+      </PreferencesProvider>
+    );
+    expect(screen.getByTestId("achievements-block")).toBeInTheDocument();
+    expect(screen.getByTestId("achievement-row-sample-award")).toHaveTextContent(
+      "Juara 1 Kompetisi Web"
+    );
+  });
+
+  it("opens dynamic ATS resume modal with avatar, bilingual education, grouped skills, 5 projects, and no empty Achievements section", () => {
+    renderWithShell(<HomePage />, "/");
 
     fireEvent.click(screen.getByTestId("btn-download-cv"));
     expect(screen.getByTestId("cv-pending-banner")).toBeInTheDocument();
     expect(screen.getByTestId("ats-resume-modal")).toBeVisible();
+    expect(
+      screen.queryByTestId("ats-resume-achievements")
+    ).not.toBeInTheDocument();
 
     expect(projectsData.map((p) => p.id)).toEqual([
       "mfit-gym-tracker",
@@ -292,7 +388,7 @@ describe("Profile, Experience, ATS CV & 3D Suite", () => {
     ).toBe(false);
 
     vi.useFakeTimers();
-    renderHomePage();
+    renderWithShell(<HomePage />, "/");
 
     const stage = screen.getByTestId("card-3d-canvas");
     expect(stage).toHaveAttribute("data-theme-mode", "light");

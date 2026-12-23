@@ -57,6 +57,8 @@ export interface ProjectItem {
   id: string;
   title: string;
   localizedTitle?: LocalizedText;
+  featured?: boolean;
+  year?: string;
   category: Exclude<ProjectCategory, "all">;
   categoryLabel: LocalizedText;
   role: LocalizedText;
@@ -122,6 +124,15 @@ export interface CapabilityItem {
   description: LocalizedText;
   tags: string[];
   seenInProjectIds: string[];
+}
+
+export interface AchievementItem {
+  id: string;
+  title: LocalizedText;
+  issuer: string;
+  year: string;
+  summary: LocalizedText;
+  credentialUrl?: string;
 }
 
 export interface ContactConfig {

@@ -204,7 +204,6 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (existingContext) return;
-    persistPreferences(prefs);
     const root = document.documentElement;
     root.dataset.theme = prefs.theme;
     root.lang = prefs.lang;
